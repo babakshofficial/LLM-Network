@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Linux/macOS background service: runs checks and protection as root and serves the tray over a local socket. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>aifortressd</AssemblyName>
+    <RootNamespace>AiFortress</RootNamespace>
+    <!-- Protection depends on ICU's time zone mapping; never build without it. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AiFortress.Daemon.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AiFortress.Core/AiFortress.Core.csproj" />
+    <ProjectReference Include="../AiFortress.Platform.Unix/AiFortress.Platform.Unix.csproj" />
+  </ItemGroup>
+</Project>

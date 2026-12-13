@@ -57,10 +57,13 @@ internal sealed class DryRunTerminator : IProcessTerminator
         get { lock (_stopped) return [.. _stopped]; }
     }
 
+    public event Action<int>? Recorded;
+
     public bool TryTerminate(int pid)
     {
         lock (_stopped)
             _stopped.Add(pid);
+        Recorded?.Invoke(pid);
         return true;
     }
 }
