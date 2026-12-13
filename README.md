@@ -59,7 +59,7 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 
 | Directory | Contents |
 | --- | --- |
-| `src/AiFortress.Core/` | OS-independent checks, settings and localization loader |
+| `src/AiFortress.Core/` | OS-independent check loop, settings, activity log and localization loader |
 | `src/AiFortress.Core/Services/` | Profiles for supported AI services and websites |
 | `src/AiFortress.Core/Localization/` | Embedded language catalogs |
 | `src/AiFortress.Core/Protection/` | Protection layer ordering and the interfaces each platform implements |
