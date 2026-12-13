@@ -9,7 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LlmNetwork.Platform.Unix.Tests" />
-    <InternalsVisibleTo Include="LlmNetwork.Daemon" />
+    <InternalsVisibleTo Include="llm-networkd" />
+    <InternalsVisibleTo Include="LlmNetwork.Daemon.Tests" />
     <InternalsVisibleTo Include="LlmNetwork.Desktop" />
   </ItemGroup>
   <ItemGroup>

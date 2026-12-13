@@ -47,7 +47,7 @@ jobs:
           if-no-files-found: error
 
   build-unix:
-    # Linux and macOS compile the whole solution (the Windows app cross-compiles) and run the Core, Windows adapter and Unix adapter tests.
+    # Linux and macOS compile the whole solution (the Windows app cross-compiles) and run the Core, adapter and background service tests.
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +67,7 @@ jobs:
           dotnet test tests/LlmNetwork.Core.Tests -c Release --no-build
           dotnet test tests/LlmNetwork.Platform.Windows.Tests -c Release --no-build
           dotnet test tests/LlmNetwork.Platform.Unix.Tests -c Release --no-build
+          dotnet test tests/LlmNetwork.Daemon.Tests -c Release --no-build
       - name: Apply real nftables rules in a private network namespace
         if: runner.os == 'Linux'
         shell: bash

@@ -17,5 +17,7 @@
     <InternalsVisibleTo Include="LlmNetwork.Platform.Windows.Tests" />
     <InternalsVisibleTo Include="LlmNetwork.Platform.Unix" />
     <InternalsVisibleTo Include="LlmNetwork.Platform.Unix.Tests" />
+    <InternalsVisibleTo Include="llm-networkd" />
+    <InternalsVisibleTo Include="LlmNetwork.Daemon.Tests" />
   </ItemGroup>
 </Project>
