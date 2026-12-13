@@ -74,8 +74,9 @@ public sealed class EtcHostsFileTests : IDisposable
     public void WorksWithTheSharedEnforcer()
     {
         _scratch.Write("/etc/hosts", "127.0.0.1 localhost\n");
-        var lines = HostsDocument.Render(Hosts().ReadLines(), enabled: true, ["example.invalid"]);
-        Hosts().ReplaceLines(lines);
-        Assert.Equal(["127.0.0.1 localhost"], HostsDocument.WithoutOwnedEntries(Hosts().ReadLines()));
+        var hosts = Hosts();
+        Hosts().ReplaceLines(HostsDocument.Render(hosts.ReadLines(), enabled: true, ["example.invalid"], hosts.Markers));
+        Assert.Equal(["127.0.0.1 localhost", "# >>> LLM-Network", "0.0.0.0 example.invalid", "# <<< LLM-Network"], hosts.ReadLines());
+        Assert.Equal(["127.0.0.1 localhost"], HostsDocument.WithoutOwnedEntries(hosts.ReadLines(), hosts.Markers));
     }
 }

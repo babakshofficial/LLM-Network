@@ -31,4 +31,13 @@ public sealed class HostsDocumentTests
             HostsDocument.Render(lines, enabled: true, ["a.invalid", "b.invalid"]));
         Assert.Equal(["127.0.0.1 local.test"], HostsDocument.Render(lines, enabled: false, ["a.invalid"]));
     }
+
+    [Fact]
+    public void LinuxAndMacOSUseTheirOwnMarkersAndLeaveWindowsOnesAlone()
+    {
+        string[] lines = ["# >>> ClaudeGuard", "0.0.0.0 old.invalid", "# <<< ClaudeGuard"];
+        var rendered = HostsDocument.Render(lines, enabled: true, ["a.invalid"], HostsMarkers.Unix);
+        Assert.Equal([.. lines, "# >>> LLM-Network", "0.0.0.0 a.invalid", "# <<< LLM-Network"], rendered);
+        Assert.Equal(lines, HostsDocument.WithoutOwnedEntries([.. rendered], HostsMarkers.Unix));
+    }
 }

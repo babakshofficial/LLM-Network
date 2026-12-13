@@ -13,7 +13,7 @@ public sealed class ServiceEndToEndTests : IAsyncLifetime
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("LlmNetwork.Service-");
     private readonly string _socket = Path.Combine(Path.GetTempPath(), $"af-{Guid.NewGuid():N}"[..12] + ".sock");
     private readonly DryRunCommandRunner _commands = new((line, _) =>
-        line == "nft list table inet llm-network" ? new CommandResult(1, "Error: No such file or directory") : null);
+        line == "nft list table inet llm_network" ? new CommandResult(1, "Error: No such file or directory") : null);
     private string _country = "US";
     private bool _administrator = true;
     private DaemonHost _host = null!;

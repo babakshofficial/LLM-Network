@@ -137,7 +137,7 @@ internal sealed class TrayController
         var ok = new Button { Content = "OK", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
         var dialog = new Window
         {
-            Title = "LLM-Network", Width = 380, SizeToContent = SizeToContent.Height, CanResize = false,
+            Title = Product.Name, Width = 380, SizeToContent = SizeToContent.Height, CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Content = new StackPanel
             {

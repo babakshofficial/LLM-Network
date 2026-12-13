@@ -16,7 +16,7 @@ namespace LlmNetwork;
 internal sealed partial class PfAnchorFirewall(ICommandRunner commands, UnixRoot root, string runtimeDirectory) : IFirewallController
 {
     internal const string Anchor = "com.apple/llm-network";
-    internal const string TableName = "llm-network";
+    internal const string TableName = "llm_network";
     internal const string TokenFileName = "pf-token";
 
     private string TokenPath => root.Map(Path.Combine(runtimeDirectory, TokenFileName));

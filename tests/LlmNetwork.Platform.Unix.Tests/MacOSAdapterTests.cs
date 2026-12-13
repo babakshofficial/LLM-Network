@@ -18,7 +18,7 @@ public sealed class PfAnchorFirewallTests : IDisposable
     private string TokenPath => _scratch.Path($"{Runtime}/pf-token");
 
     [Theory]
-    [InlineData(0, "block return out quick from any to <llm-network>\n", true, false)]
+    [InlineData(0, "block return out quick from any to <llm_network>\n", true, false)]
     [InlineData(0, "", false, false)]
     [InlineData(1, "", false, true)]
     public async Task QueryReadsTheAnchorRules(int exitCode, string rules, bool present, bool failed)
@@ -44,7 +44,7 @@ public sealed class PfAnchorFirewallTests : IDisposable
         var firewall = Firewall();
         await firewall.ApplyAsync([IPAddress.Parse("192.0.2.1"), IPAddress.Parse("2001:db8::1")], false);
         Assert.Equal(["pfctl -a com.apple/llm-network -f -", "pfctl -E"], _commands.Commands);
-        Assert.Equal("table <llm-network> const { 192.0.2.1, 2001:db8::1 }\nblock return out quick from any to <llm-network>\n",
+        Assert.Equal("table <llm_network> const { 192.0.2.1, 2001:db8::1 }\nblock return out quick from any to <llm_network>\n",
             _commands.Inputs[0]);
         Assert.Equal("1234567890", File.ReadAllText(TokenPath));
 
@@ -83,7 +83,7 @@ public sealed class PfAnchorFirewallTests : IDisposable
 
 public sealed class ManagedPreferencesPolicyTests : IDisposable
 {
-    private const string State = "/Library/Application Support/LlmNetwork";
+    private const string State = "/Library/Application Support/LLM-Network";
     private const string Chrome = "/Library/Managed Preferences/com.google.Chrome.plist";
     private const string Edge = "/Library/Managed Preferences/com.microsoft.Edge.plist";
 
@@ -214,7 +214,7 @@ public sealed class MacOSPlatformTests : IDisposable
     public async Task HostsChangesFlushTheMacResolverCaches()
     {
         var commands = new DryRunCommandRunner();
-        await new EtcHostsFile(commands, _scratch.Root, _ => true, "/Library/Application Support/LlmNetwork", EtcHostsFile.MacFlush)
+        await new EtcHostsFile(commands, _scratch.Root, _ => true, "/Library/Application Support/LLM-Network", EtcHostsFile.MacFlush)
             .FlushDnsAsync();
         Assert.Equal(["dscacheutil -flushcache", "killall -HUP mDNSResponder"], commands.Commands);
     }

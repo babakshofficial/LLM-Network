@@ -54,7 +54,7 @@ internal sealed class PanelModel : IAsyncDisposable
     {
         get
         {
-            var tip = $"LLM-Network · {Language[Status.Key]}";
+            var tip = $"{Product.Name} · {Language[Status.Key]}";
             return tip[..Math.Min(tip.Length, 63)];
         }
     }

@@ -9,13 +9,13 @@ public sealed class NftablesFirewallTests
 
     [Theory]
     [InlineData(0, "", true, false)]
-    [InlineData(1, "Error: No such file or directory\nlist table inet llm-network", false, false)]
+    [InlineData(1, "Error: No such file or directory\nlist table inet llm_network", false, false)]
     [InlineData(1, "Operation not permitted (you must be root)", false, true)]
     public async Task QueryListsTheOwnTable(int exitCode, string message, bool present, bool failed)
     {
         var commands = new DryRunCommandRunner((_, _) => new CommandResult(exitCode, message));
         var query = await new NftablesFirewall(commands).QueryAsync();
-        Assert.Equal(["nft list table inet llm-network"], commands.Commands);
+        Assert.Equal(["nft list table inet llm_network"], commands.Commands);
         Assert.Equal(present, query.Present);
         Assert.Equal(failed, query.Failure is CommandFailedException);
     }
@@ -27,9 +27,9 @@ public sealed class NftablesFirewallTests
         await new NftablesFirewall(commands).ApplyAsync(Addresses, replaceExisting: false);
         Assert.Equal(["nft -f -"], commands.Commands);
         Assert.Equal("""
-            add table inet llm-network
-            delete table inet llm-network
-            table inet llm-network {
+            add table inet llm_network
+            delete table inet llm_network
+            table inet llm_network {
             	set v4 {
             		type ipv4_addr
             		elements = { 192.0.2.1, 198.51.100.7 }
@@ -60,7 +60,7 @@ public sealed class NftablesFirewallTests
     {
         var commands = new DryRunCommandRunner((_, _) => new CommandResult(1, "Operation not permitted"));
         var failure = await Assert.ThrowsAsync<CommandFailedException>(() => new NftablesFirewall(commands).RemoveAsync());
-        Assert.Equal(["nft delete table inet llm-network"], commands.Commands);
+        Assert.Equal(["nft delete table inet llm_network"], commands.Commands);
         Assert.Equal("Operation not permitted", failure.Message);
     }
 

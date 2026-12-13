@@ -5,13 +5,13 @@ using System.Text;
 namespace LlmNetwork;
 
 /// <summary>
-/// Blocks outbound traffic in a table of its own ("inet llm-network"), so firewalld, ufw and other rules are never
+/// Blocks outbound traffic in a table of its own ("inet llm_network"; nft names cannot contain hyphens), so firewalld, ufw and other rules are never
 /// touched. A reject in any output chain is final, so the block holds whatever other tables accept. Every protocol is
 /// blocked, which also covers QUIC.
 /// </summary>
 internal sealed class NftablesFirewall(ICommandRunner commands) : IFirewallController
 {
-    internal const string Table = "llm-network";
+    internal const string Table = "llm_network";
 
     public async Task<FirewallQuery> QueryAsync()
     {

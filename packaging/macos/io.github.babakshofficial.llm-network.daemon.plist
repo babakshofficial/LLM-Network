@@ -7,7 +7,7 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.llm-network.daemon</string>
+	<string>io.github.babakshofficial.llm-network.daemon</string>
 	<key>ProgramArguments</key>
 	<array>
 		<string>/Library/Application Support/LLM-Network/llm-networkd</string>

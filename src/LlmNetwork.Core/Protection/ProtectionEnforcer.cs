@@ -140,7 +140,7 @@ internal sealed class ProtectionEnforcer
     private async Task UpdateHostsAsync(bool enabled)
     {
         var original = _platform.Hosts.ReadLines();
-        var lines = HostsDocument.Render(original, enabled, _networkDomains);
+        var lines = HostsDocument.Render(original, enabled, _networkDomains, _platform.Hosts.Markers);
         if (!original.SequenceEqual(lines))
         {
             _platform.Hosts.ReplaceLines(lines);

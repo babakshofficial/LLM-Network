@@ -59,7 +59,7 @@ internal sealed class PanelWindow : Window
     {
         _model = model;
         _macOS = macOS;
-        Title = "LLM-Network";
+        Title = Product.Name;
         Width = 420;
         Height = 660;
         CanResize = false;
@@ -85,7 +85,7 @@ internal sealed class PanelWindow : Window
             {
                 new ShapePath { Data = AppIcon.Shape(), Fill = new SolidColorBrush(AppIcon.Accent), Width = 26, Height = 26,
                     Stretch = Stretch.Uniform },
-                Text(20, FontWeight.Bold, "LLM-Network")
+                Text(20, FontWeight.Bold, Product.Name)
             } };
         var body = new Panel();
         foreach (var page in _pages)
