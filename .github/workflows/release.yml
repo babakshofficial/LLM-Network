@@ -47,7 +47,7 @@ jobs:
           if-no-files-found: error
 
   build-unix:
-    # Linux and macOS compile the whole solution (the Windows app cross-compiles) and run the shared Core tests and the fake-backed Windows adapter tests.
+    # Linux and macOS compile the whole solution (the Windows app cross-compiles) and run the Core, Windows adapter and Unix adapter tests.
     strategy:
       fail-fast: false
       matrix:
@@ -66,6 +66,18 @@ jobs:
           dotnet build AiFortress.sln -c Release
           dotnet test tests/AiFortress.Core.Tests -c Release --no-build
           dotnet test tests/AiFortress.Platform.Windows.Tests -c Release --no-build
+          dotnet test tests/AiFortress.Platform.Unix.Tests -c Release --no-build
+      - name: Apply real nftables rules in a private network namespace
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          if [ ! -x /usr/sbin/nft ]; then
+            sudo apt-get update -q && sudo apt-get install -y -q nftables
+          fi
+          # A new network namespace has its own empty ruleset, so the runner's firewall is never touched.
+          sudo env "PATH=$PATH" "DOTNET_ROOT=${DOTNET_ROOT:-}" AIFORTRESS_REAL_NFT=1 \
+            unshare --net dotnet test tests/AiFortress.Platform.Unix.Tests -c Release --no-build \
+            --filter "FullyQualifiedName~RealNftables"
 
   release:
     if: github.ref_type == 'tag'

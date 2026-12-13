@@ -52,8 +52,10 @@ internal static class WindowsCommand
 /// <summary>Runs System32 tools for the protection layers.</summary>
 internal sealed class WindowsCommandRunner : ICommandRunner
 {
-    public async Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments)
+    public async Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments, string? input = null)
     {
+        if (input is not null)
+            throw new NotSupportedException("Windows protection commands take no input.");
         var result = await WindowsCommand.RunAsync(executable, [.. arguments]);
         return new CommandResult(result.ExitCode, result.Message);
     }

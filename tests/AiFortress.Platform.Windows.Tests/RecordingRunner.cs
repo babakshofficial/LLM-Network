@@ -4,7 +4,7 @@ internal sealed class RecordingRunner(Func<string, CommandResult>? reply = null)
 {
     public List<string> Commands { get; } = [];
 
-    public Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments)
+    public Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments, string? input = null)
     {
         var line = string.Join(" ", [executable, .. arguments]);
         Commands.Add(line);

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Linux and macOS implementations of the protection layers. Linux/ holds the Linux-only adapters. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AiFortress.Platform.Unix</AssemblyName>
+    <RootNamespace>AiFortress</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AiFortress.Platform.Unix.Tests" />
+    <InternalsVisibleTo Include="AiFortress.Daemon" />
+    <InternalsVisibleTo Include="AiFortress.Desktop" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AiFortress.Core/AiFortress.Core.csproj" />
+  </ItemGroup>
+</Project>

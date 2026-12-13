@@ -50,6 +50,7 @@ dotnet build AiFortress.sln -c Release
 dotnet run --project tests/AiFortress.Tests -c Release --no-build
 dotnet test tests/AiFortress.Core.Tests -c Release --no-build
 dotnet test tests/AiFortress.Platform.Windows.Tests -c Release --no-build
+dotnet test tests/AiFortress.Platform.Unix.Tests -c Release --no-build   # Linux and macOS only
 ./scripts/publish.ps1 -Version 1.1.0
 ```
 
@@ -64,10 +65,12 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 | `src/AiFortress.Core/Localization/` | Embedded language catalogs |
 | `src/AiFortress.Core/Protection/` | Protection layer ordering and the interfaces each platform implements |
 | `src/AiFortress.Platform.Windows/` | Windows protection and time zone integration |
+| `src/AiFortress.Platform.Unix/` | Linux protection (nftables or iptables, /etc/hosts, Chromium policies, /proc, timedatectl) |
 | `src/AiFortress/Ui/` | Windows Forms and tray controls |
 | `tests/AiFortress.Tests/` | Windows regression checks |
 | `tests/AiFortress.Core.Tests/` | Cross-platform tests for the shared core |
 | `tests/AiFortress.Platform.Windows.Tests/` | netsh, hosts and registry policy behavior checked against fakes |
+| `tests/AiFortress.Platform.Unix.Tests/` | Linux adapters checked against a scratch root and recorded commands |
 | `scripts/`, `packaging/` | Release packaging and installation |
 
 ### Add a language
