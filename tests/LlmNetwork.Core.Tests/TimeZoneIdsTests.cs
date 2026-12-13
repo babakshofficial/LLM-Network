@@ -45,7 +45,9 @@ public sealed class TimeZoneIdsTests
     [Theory]
     [InlineData("Pacific Standard Time", "Pacific Standard Time", true)]
     [InlineData("pacific standard time", "Pacific Standard Time", true)]
-    [InlineData("America/Vancouver", "Pacific Standard Time", true)]
+    // Avoid zones whose mapping recently changed: British Columbia left Pacific time in late 2026, and newer ICU data
+    // (macOS) no longer maps America/Vancouver to Pacific Standard Time while older data (Ubuntu 24.04) still does.
+    [InlineData("America/Los_Angeles", "Pacific Standard Time", true)]
     [InlineData("Pacific Standard Time", "America/Los_Angeles", true)]
     [InlineData("Europe/Berlin", "Europe/Amsterdam", true)]
     [InlineData("America/Chicago", "Eastern Standard Time", false)]
