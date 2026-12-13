@@ -16,8 +16,11 @@ public sealed class UnixTimeZoneServiceTests : IDisposable
         if (!HasZoneInfo)
             return;
         var service = new UnixTimeZoneService(_commands, UnixRoot.System, _ => false);
-        Assert.Equal(["America/Toronto", "America/Winnipeg", "America/Edmonton", "America/Vancouver", "America/Halifax",
-            "America/St_Johns"], service.Offer(AppConfig.Countries["CA"], "CA").Select(option => option.Id));
+        // Each allowed Windows zone is offered as the country's IANA zone, whatever the installed ICU data says that is.
+        var expected = AppConfig.Countries["CA"].Select(id => TimeZoneIds.ToIana(id, "CA")).OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        Assert.Equal(expected, service.Offer(AppConfig.Countries["CA"], "CA").Select(option => option.Id));
+        Assert.Equal("America/Toronto", expected[0]);
         Assert.Equal(["Europe/Paris", "Europe/Berlin"], service.Offer(["Romance Standard Time", "Europe/Berlin", "Nowhere/City"], "FR")
             .Select(option => option.Id));
     }
