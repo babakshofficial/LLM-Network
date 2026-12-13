@@ -49,6 +49,7 @@ Use the .NET 8 SDK and PowerShell on Windows. Packaging the installer also requi
 dotnet build LlmNetwork.sln -c Release
 dotnet run --project tests/LlmNetwork.Tests -c Release --no-build
 dotnet test tests/LlmNetwork.Core.Tests -c Release --no-build
+dotnet test tests/LlmNetwork.Platform.Windows.Tests -c Release --no-build
 ./scripts/publish.ps1 -Version 1.1.0
 ```
 
@@ -61,10 +62,12 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 | `src/LlmNetwork.Core/` | OS-independent checks, settings and localization loader |
 | `src/LlmNetwork.Core/Services/` | Profiles for supported AI services and websites |
 | `src/LlmNetwork.Core/Localization/` | Embedded language catalogs |
+| `src/LlmNetwork.Core/Protection/` | Protection layer ordering and the interfaces each platform implements |
+| `src/LlmNetwork.Platform.Windows/` | Windows protection and time zone integration |
 | `src/LlmNetwork/Ui/` | Windows Forms and tray controls |
-| `src/LlmNetwork/Windows/` | Windows protection and time zone integration |
 | `tests/LlmNetwork.Tests/` | Windows regression checks |
 | `tests/LlmNetwork.Core.Tests/` | Cross-platform tests for the shared core |
+| `tests/LlmNetwork.Platform.Windows.Tests/` | netsh, hosts and registry policy behavior checked against fakes |
 | `scripts/`, `packaging/` | Release packaging and installation |
 
 ### Add a language
