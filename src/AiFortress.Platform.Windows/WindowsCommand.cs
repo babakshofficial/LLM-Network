@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 
 namespace AiFortress;
@@ -37,5 +38,23 @@ internal static class WindowsCommand
         if (message.Length == 0)
             message = output.Result.Trim();
         return new Result(process.ExitCode, message.Length != 0 ? message : $"{executable} ({process.ExitCode})");
+    }
+
+    public static void EnsureSuccess(CommandResult result)
+    {
+        if (result.ExitCode != 0)
+            throw Failure(result);
+    }
+
+    public static Win32Exception Failure(CommandResult result) => new(result.ExitCode, result.Message);
+}
+
+/// <summary>Runs System32 tools for the protection layers.</summary>
+internal sealed class WindowsCommandRunner : ICommandRunner
+{
+    public async Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments)
+    {
+        var result = await WindowsCommand.RunAsync(executable, [.. arguments]);
+        return new CommandResult(result.ExitCode, result.Message);
     }
 }

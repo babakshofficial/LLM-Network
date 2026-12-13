@@ -1,0 +1,60 @@
+using System.Net;
+
+namespace AiFortress;
+
+/// <summary>The OS-specific operations behind the protection layers. Each platform project supplies one.</summary>
+internal sealed record ProtectionPlatform(
+    IFirewallController Firewall,
+    IHostsFileController Hosts,
+    IBrowserPolicyController Browser,
+    IProcessSource Processes,
+    IProcessTerminator Terminator);
+
+/// <summary>Whether the outbound block rule exists; <see cref="Failure"/> is set when the query itself failed.</summary>
+internal sealed record FirewallQuery(bool Present, Exception? Failure = null);
+
+internal interface IFirewallController
+{
+    Task<FirewallQuery> QueryAsync();
+
+    /// <summary>Blocks outbound traffic to <paramref name="addresses"/>, updating the existing rule when there is one.</summary>
+    Task ApplyAsync(IReadOnlyList<IPAddress> addresses, bool replaceExisting);
+
+    Task RemoveAsync();
+}
+
+internal interface IHostsFileController
+{
+    string[] ReadLines();
+
+    /// <summary>Atomically replaces the hosts file contents.</summary>
+    void ReplaceLines(IReadOnlyList<string> lines);
+
+    Task FlushDnsAsync();
+}
+
+internal interface IBrowserPolicyController
+{
+    /// <summary>Adds the entries to the managed URL blocklists, or removes only the entries this app added.</summary>
+    Task UpdateAsync(bool enabled, IReadOnlyList<string> entries);
+}
+
+internal sealed record ProcessInfo(int Pid, string Name, string CommandLine, string? ExecutablePath = null);
+
+internal interface IProcessSource
+{
+    IEnumerable<ProcessInfo> Enumerate();
+}
+
+internal interface IProcessTerminator
+{
+    /// <summary>Returns false when the process exited before it could be stopped.</summary>
+    bool TryTerminate(int pid);
+}
+
+internal sealed record CommandResult(int ExitCode, string Message);
+
+internal interface ICommandRunner
+{
+    Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments);
+}

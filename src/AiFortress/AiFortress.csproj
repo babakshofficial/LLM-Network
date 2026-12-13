@@ -14,10 +14,10 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="System.Management" Version="8.0.0" />
     <InternalsVisibleTo Include="AiFortress.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AiFortress.Core/AiFortress.Core.csproj" />
+    <ProjectReference Include="../AiFortress.Platform.Windows/AiFortress.Platform.Windows.csproj" />
   </ItemGroup>
 </Project>
