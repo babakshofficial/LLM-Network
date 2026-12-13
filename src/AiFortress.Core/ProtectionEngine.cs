@@ -22,6 +22,9 @@ internal sealed class ProtectionEngine : IDisposable
     private readonly CancellationTokenSource _stop = new();
 
     private Task? _check;
+    // Set before a check starts and cleared when it ends. _check alone is not enough off a UI thread: a check can
+    // finish on another thread before the task is stored, which would leave a finished task looking like a running one.
+    private volatile bool _checking;
     private bool _queued;
     private bool _enforcementOk = true;
     private bool _checkFailed;
@@ -51,7 +54,7 @@ internal sealed class ProtectionEngine : IDisposable
     public AppConfig Config { get; private set; }
     public CheckResult? Last { get; private set; }
     public IReadOnlyList<ActivityEntry> Activity => _activity;
-    public bool IsChecking => _check is not null;
+    public bool IsChecking => _checking;
     public bool IsExiting { get; private set; }
 
     public StatusPresentation Status
@@ -105,7 +108,7 @@ internal sealed class ProtectionEngine : IDisposable
         SettingsChanged?.Invoke(previous, next);
         if (recheck)
         {
-            _queued = _check is not null;
+            _queued = _checking;
             _ = CheckNowAsync();
         }
         return true;
@@ -117,12 +120,14 @@ internal sealed class ProtectionEngine : IDisposable
         if (IsExiting)
             return Task.CompletedTask;
 
-        if (_check is not null)
-            return _check;
+        if (_checking && _check is { } running)
+            return running;
 
-        _check = RunChecksAsync();
+        _checking = true;
+        var check = RunChecksAsync();
+        _check = check;
         StatusChanged?.Invoke();
-        return _check;
+        return check;
     }
 
     private async Task RunChecksAsync()
@@ -166,6 +171,7 @@ internal sealed class ProtectionEngine : IDisposable
         }
         finally
         {
+            _checking = false;
             _check = null;
             StatusChanged?.Invoke();
         }
@@ -177,7 +183,7 @@ internal sealed class ProtectionEngine : IDisposable
         {
             await _setTimeZone(id);
             Log("TimeZoneChanged", id);
-            if (_check is not null)
+            if (_checking)
                 _queued = true;
             await CheckNowAsync();
             return true;
@@ -199,8 +205,8 @@ internal sealed class ProtectionEngine : IDisposable
             return true;
         IsExiting = true;
         _stop.Cancel();
-        if (_check is not null)
-            await _check;
+        if (_check is { } check)
+            await check;
 
         var entries = new List<(string Key, object[] Arguments)>();
         var clean = await Task.Run(() => _enforce(Config, false, (key, args) => entries.Add((key, args))));
