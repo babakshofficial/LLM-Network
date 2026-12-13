@@ -1,0 +1,11 @@
+#!/bin/sh
+# Stops a running copy before its files are replaced. Stopping the service lifts its protection rules; postinstall
+# starts the new version, which applies them again if needed.
+DAEMON=io.github.babakshofficial.llm-network.daemon
+TRAY=io.github.babakshofficial.llm-network.tray
+launchctl bootout "system/$DAEMON" 2>/dev/null || true
+for uid in $(ps -axo uid=,comm= | awk '$2 ~ /LLM-Network.app\/Contents\/MacOS\/llm-network$/ { print $1 }' | sort -u); do
+    launchctl bootout "gui/$uid/$TRAY" 2>/dev/null || true
+done
+pkill -x llm-network 2>/dev/null || true
+exit 0

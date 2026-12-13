@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LLM-Network
+Comment=Location rules for AI services
+Exec=/usr/bin/llm-network
+Icon=llm-network
+Terminal=false
+Categories=Network;Security;
+StartupNotify=false

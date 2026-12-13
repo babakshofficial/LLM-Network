@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LLM-Network
+Comment=Location rules for AI services (tray at sign-in)
+Exec=/usr/bin/llm-network --background
+Icon=llm-network
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
