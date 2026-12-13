@@ -5,7 +5,8 @@
 #   ./scripts/smoke-linux.sh DIRECTORY   (the directory holding llm-network_*_amd64.deb)
 set -euo pipefail
 dir=${1:?usage: smoke-linux.sh DIRECTORY}
-deb=$(ls "$dir"/llm-network_*_amd64.deb)
+# apt treats an argument as a file only if it is a path starting with / or ./, so make it absolute.
+deb=$(cd "$dir" && pwd)/$(cd "$dir" && ls llm-network_*_amd64.deb)
 socket=/run/llm-network/ctl.sock
 
 # Compare files as lines, so a missing final newline is not reported as a change.
