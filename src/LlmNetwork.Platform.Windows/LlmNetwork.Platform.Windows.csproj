@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows implementations of the protection layers: netsh, hosts file, registry policies, WMI and tzutil. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>LlmNetwork.Platform.Windows</AssemblyName>
+    <RootNamespace>LlmNetwork</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <InternalsVisibleTo Include="LLM-Network" />
+    <InternalsVisibleTo Include="LlmNetwork.Tests" />
+    <InternalsVisibleTo Include="LlmNetwork.Platform.Windows.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LlmNetwork.Core/LlmNetwork.Core.csproj" />
+  </ItemGroup>
+</Project>

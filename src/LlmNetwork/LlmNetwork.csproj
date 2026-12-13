@@ -14,10 +14,10 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="System.Management" Version="8.0.0" />
     <InternalsVisibleTo Include="LlmNetwork.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../LlmNetwork.Core/LlmNetwork.Core.csproj" />
+    <ProjectReference Include="../LlmNetwork.Platform.Windows/LlmNetwork.Platform.Windows.csproj" />
   </ItemGroup>
 </Project>
