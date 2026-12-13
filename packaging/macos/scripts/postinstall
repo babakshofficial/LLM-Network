@@ -1,0 +1,20 @@
+#!/bin/sh
+# Starts the protection service, and the tray for the user at the console.
+set -e
+DAEMON=io.github.babakshofficial.llm-network.daemon
+TRAY=io.github.babakshofficial.llm-network.tray
+SUPPORT="/Library/Application Support/LLM-Network"
+
+mkdir -p /Library/Logs/LLM-Network "$SUPPORT"
+chown root:wheel "$SUPPORT/llm-networkd" "/Library/LaunchDaemons/$DAEMON.plist" "/Library/LaunchAgents/$TRAY.plist"
+chmod 755 "$SUPPORT/llm-networkd" "$SUPPORT/uninstall.sh"
+chmod 644 "/Library/LaunchDaemons/$DAEMON.plist" "/Library/LaunchAgents/$TRAY.plist"
+
+launchctl bootstrap system "/Library/LaunchDaemons/$DAEMON.plist"
+
+console=$(stat -f %Su /dev/console)
+if [ -n "$console" ] && [ "$console" != "root" ]; then
+    uid=$(id -u "$console")
+    launchctl bootstrap "gui/$uid" "/Library/LaunchAgents/$TRAY.plist" 2>/dev/null || true
+fi
+exit 0
