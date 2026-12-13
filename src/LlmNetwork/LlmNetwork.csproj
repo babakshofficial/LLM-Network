@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/LLM-Network.ico</ApplicationIcon>
+    <AssemblyName>LLM-Network</AssemblyName>
+    <RootNamespace>LlmNetwork</RootNamespace>
+    <Product>LLM-Network</Product>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <InternalsVisibleTo Include="LlmNetwork.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LlmNetwork.Core/LlmNetwork.Core.csproj" />
+  </ItemGroup>
+</Project>

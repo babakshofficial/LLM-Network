@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OS-independent checks, settings, localization and service profiles shared by every LLM-Network app. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LlmNetwork.Core</AssemblyName>
+    <RootNamespace>LlmNetwork</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Keep the resource names the localization loader has always used. -->
+    <EmbeddedResource Include="Localization/*.json" LogicalName="LlmNetwork.Localization.%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="LLM-Network" />
+    <InternalsVisibleTo Include="LlmNetwork.Tests" />
+    <InternalsVisibleTo Include="LlmNetwork.Core.Tests" />
+  </ItemGroup>
+</Project>
