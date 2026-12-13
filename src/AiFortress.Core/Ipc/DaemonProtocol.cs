@@ -28,7 +28,7 @@ internal static class DaemonProtocol
     };
 
     public static string DefaultSocketPath =>
-        OperatingSystem.IsMacOS() ? "/var/run/aifortress/ctl.sock" : "/run/aifortress/ctl.sock";
+        OperatingSystem.IsMacOS() ? "/var/run/llm-network/ctl.sock" : "/run/llm-network/ctl.sock";
 
     public static JsonSerializerOptions Json { get; } = new()
     {

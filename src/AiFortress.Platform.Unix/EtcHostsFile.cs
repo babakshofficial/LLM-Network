@@ -26,6 +26,8 @@ internal sealed class EtcHostsFile(ICommandRunner commands, UnixRoot root, Func<
     private bool _backedUp;
     private string? _relabel;
 
+    public HostsMarkers Markers => HostsMarkers.Unix;
+
     public string[] ReadLines() => File.ReadAllLines(root.Map(HostsPath));
 
     public void ReplaceLines(IReadOnlyList<string> lines)

@@ -5,7 +5,7 @@ namespace AiFortress.Platform.Unix.Tests;
 
 public sealed class PfAnchorFirewallTests : IDisposable
 {
-    private const string Runtime = "/var/run/aifortress";
+    private const string Runtime = "/var/run/llm-network";
     private const string EnableOutput = "No ALTQ support in kernel\nALTQ related functions disabled\npf enabled\nToken : 1234567890";
 
     private readonly ScratchRoot _scratch = new();
@@ -18,14 +18,14 @@ public sealed class PfAnchorFirewallTests : IDisposable
     private string TokenPath => _scratch.Path($"{Runtime}/pf-token");
 
     [Theory]
-    [InlineData(0, "block return out quick from any to <aifortress>\n", true, false)]
+    [InlineData(0, "block return out quick from any to <llm_network>\n", true, false)]
     [InlineData(0, "", false, false)]
     [InlineData(1, "", false, true)]
     public async Task QueryReadsTheAnchorRules(int exitCode, string rules, bool present, bool failed)
     {
         var commands = new DryRunCommandRunner((_, _) => new CommandResult(exitCode, "No ALTQ support in kernel", rules));
         var query = await Firewall(commands).QueryAsync();
-        Assert.Equal(["pfctl -a com.apple/aifortress -s rules"], commands.Commands);
+        Assert.Equal(["pfctl -a com.apple/llm-network -s rules"], commands.Commands);
         Assert.Equal(present, query.Present);
         Assert.Equal(failed, query.Failure is not null);
     }
@@ -43,13 +43,13 @@ public sealed class PfAnchorFirewallTests : IDisposable
     {
         var firewall = Firewall();
         await firewall.ApplyAsync([IPAddress.Parse("192.0.2.1"), IPAddress.Parse("2001:db8::1")], false);
-        Assert.Equal(["pfctl -a com.apple/aifortress -f -", "pfctl -E"], _commands.Commands);
-        Assert.Equal("table <aifortress> const { 192.0.2.1, 2001:db8::1 }\nblock return out quick from any to <aifortress>\n",
+        Assert.Equal(["pfctl -a com.apple/llm-network -f -", "pfctl -E"], _commands.Commands);
+        Assert.Equal("table <llm_network> const { 192.0.2.1, 2001:db8::1 }\nblock return out quick from any to <llm_network>\n",
             _commands.Inputs[0]);
         Assert.Equal("1234567890", File.ReadAllText(TokenPath));
 
         await firewall.ApplyAsync([IPAddress.Parse("203.0.113.9")], true);
-        Assert.Equal(["pfctl -a com.apple/aifortress -f -", "pfctl -E", "pfctl -a com.apple/aifortress -f -"], _commands.Commands);
+        Assert.Equal(["pfctl -a com.apple/llm-network -f -", "pfctl -E", "pfctl -a com.apple/llm-network -f -"], _commands.Commands);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class PfAnchorFirewallTests : IDisposable
         var firewall = Firewall();
         await firewall.ApplyAsync([IPAddress.Parse("192.0.2.1")], false);
         await firewall.RemoveAsync();
-        Assert.Equal(["pfctl -a com.apple/aifortress -F all", "pfctl -X 1234567890"], _commands.Commands.Skip(2));
+        Assert.Equal(["pfctl -a com.apple/llm-network -F all", "pfctl -X 1234567890"], _commands.Commands.Skip(2));
         Assert.False(File.Exists(TokenPath));
     }
 
@@ -83,7 +83,7 @@ public sealed class PfAnchorFirewallTests : IDisposable
 
 public sealed class ManagedPreferencesPolicyTests : IDisposable
 {
-    private const string State = "/Library/Application Support/AiFortress";
+    private const string State = "/Library/Application Support/LLM-Network";
     private const string Chrome = "/Library/Managed Preferences/com.google.Chrome.plist";
     private const string Edge = "/Library/Managed Preferences/com.microsoft.Edge.plist";
 
@@ -214,7 +214,7 @@ public sealed class MacOSPlatformTests : IDisposable
     public async Task HostsChangesFlushTheMacResolverCaches()
     {
         var commands = new DryRunCommandRunner();
-        await new EtcHostsFile(commands, _scratch.Root, _ => true, "/Library/Application Support/AiFortress", EtcHostsFile.MacFlush)
+        await new EtcHostsFile(commands, _scratch.Root, _ => true, "/Library/Application Support/LLM-Network", EtcHostsFile.MacFlush)
             .FlushDnsAsync();
         Assert.Equal(["dscacheutil -flushcache", "killall -HUP mDNSResponder"], commands.Commands);
     }
@@ -274,7 +274,7 @@ public sealed class MacOSPlatformTests : IDisposable
 
         Assert.True(await enforcer.ReconcileAsync(config, true, (_, _) => { }));
         Assert.Contains("0.0.0.0 claude.ai", File.ReadAllLines(_scratch.Path("/etc/hosts")));
-        Assert.Contains("pfctl -a com.apple/aifortress -f -", commands.Commands);
+        Assert.Contains("pfctl -a com.apple/llm-network -f -", commands.Commands);
         Assert.Contains("killall -HUP mDNSResponder", commands.Commands);
         Assert.False(File.Exists(_scratch.Path("/Library/Managed Preferences/com.google.Chrome.plist")));
 

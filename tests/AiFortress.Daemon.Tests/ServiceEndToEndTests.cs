@@ -13,7 +13,7 @@ public sealed class ServiceEndToEndTests : IAsyncLifetime
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("AiFortress.Service-");
     private readonly string _socket = Path.Combine(Path.GetTempPath(), $"af-{Guid.NewGuid():N}"[..12] + ".sock");
     private readonly DryRunCommandRunner _commands = new((line, _) =>
-        line == "nft list table inet aifortress" ? new CommandResult(1, "Error: No such file or directory") : null);
+        line == "nft list table inet llm_network" ? new CommandResult(1, "Error: No such file or directory") : null);
     private string _country = "US";
     private bool _administrator = true;
     private DaemonHost _host = null!;
@@ -31,7 +31,7 @@ public sealed class ServiceEndToEndTests : IAsyncLifetime
         var enforcer = new ProtectionEnforcer(ServiceCatalog.Supported, platform,
             (_, _) => Task.FromResult(new[] { IPAddress.Parse("192.0.2.1") }));
         _http = new HttpClient(new FakeHttp(() => _country));
-        var store = new ConfigStore(root.Map("/etc/aifortress/config.json"));
+        var store = new ConfigStore(root.Map("/etc/llm-network/config.json"));
         store.Save(new AppConfig { CountryCode = "US", KillProcesses = false });
         _host = new DaemonHost(store, new Checker(_http, () => "America/Los_Angeles"), enforcer, timeZone,
             ServiceCatalog.Supported, _ => { });
@@ -101,7 +101,7 @@ public sealed class ServiceEndToEndTests : IAsyncLifetime
         Assert.Equal(StatusTone.Red, blocked.Tone);
         Assert.Contains("0.0.0.0 claude.ai", File.ReadAllLines(HostsPath));
         Assert.Contains("nft -f -", _commands.Commands);
-        Assert.True(File.Exists(Path.Combine(_root.FullName, "etc/opt/chrome/policies/managed/aifortress.json")));
+        Assert.True(File.Exists(Path.Combine(_root.FullName, "etc/opt/chrome/policies/managed/llm-network.json")));
 
         var exit = await client.ShutdownAsync();
         Assert.True(exit.Ok);
@@ -136,7 +136,7 @@ public sealed class ServiceEndToEndTests : IAsyncLifetime
         Assert.Equal(AppConfig.Countries["CA"], saved.State.Config.AllowedTimezones);
         Assert.Contains(saved.State.TimeZones, zone => zone.Id == "America/Toronto");
 
-        var stored = new ConfigStore(Path.Combine(_root.FullName, "etc/aifortress/config.json")).Load(out _);
+        var stored = new ConfigStore(Path.Combine(_root.FullName, "etc/llm-network/config.json")).Load(out _);
         Assert.Equal("CA", stored.CountryCode);
     }
 

@@ -190,6 +190,7 @@ public sealed class ProtectionEnforcerTests
         public List<ProcessInfo> ProcessList { get; set; } = [];
         public bool TerminateResult { get; set; } = true;
         public ProtectionPlatform Platform => new(this, this, this, this, this);
+        public HostsMarkers Markers => HostsMarkers.Windows;
 
         public Task<FirewallQuery> QueryAsync()
         {

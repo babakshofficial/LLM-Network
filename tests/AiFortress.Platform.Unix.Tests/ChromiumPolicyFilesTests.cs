@@ -12,7 +12,7 @@ public sealed class ChromiumPolicyFilesTests : IDisposable
 
     public void Dispose() => _scratch.Dispose();
 
-    private string[] Blocklist(string directory) => JsonDocument.Parse(File.ReadAllText(_scratch.Path($"{directory}/aifortress.json")))
+    private string[] Blocklist(string directory) => JsonDocument.Parse(File.ReadAllText(_scratch.Path($"{directory}/llm-network.json")))
         .RootElement.GetProperty("URLBlocklist").EnumerateArray().Select(entry => entry.GetString()!).ToArray();
 
     [Fact]
@@ -23,7 +23,7 @@ public sealed class ChromiumPolicyFilesTests : IDisposable
         {
             Assert.Equal(["a.invalid", "b.invalid"], Blocklist(directory));
             Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead,
-                File.GetUnixFileMode(_scratch.Path($"{directory}/aifortress.json")));
+                File.GetUnixFileMode(_scratch.Path($"{directory}/llm-network.json")));
         }
     }
 
@@ -51,7 +51,7 @@ public sealed class ChromiumPolicyFilesTests : IDisposable
 
         await Policy.UpdateAsync(false, ["a.invalid"]);
 
-        Assert.False(File.Exists(_scratch.Path($"{Chrome}/aifortress.json")));
+        Assert.False(File.Exists(_scratch.Path($"{Chrome}/llm-network.json")));
         Assert.True(File.Exists(_scratch.Path($"{Chrome}/corporate.json")));
         Assert.False(Directory.Exists(_scratch.Path("/etc/opt/edge")));
         Assert.True(Directory.Exists(_scratch.Path("/etc/opt")));

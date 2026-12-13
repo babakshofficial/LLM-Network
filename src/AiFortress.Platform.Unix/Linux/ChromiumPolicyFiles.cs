@@ -12,8 +12,8 @@ namespace AiFortress;
 /// </summary>
 internal sealed class ChromiumPolicyFiles(UnixRoot root, IReadOnlyList<string>? directories = null) : IBrowserPolicyController
 {
-    internal const string FileName = "aifortress.json";
-    internal const string CreatedRecordPath = "/var/lib/aifortress/browser-policy-directories.json";
+    internal const string FileName = "llm-network.json";
+    internal const string CreatedRecordPath = "/var/lib/llm-network/browser-policy-directories.json";
 
     internal static readonly string[] LinuxDirectories =
     [

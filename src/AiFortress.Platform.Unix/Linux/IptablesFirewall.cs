@@ -4,12 +4,12 @@ using System.Net.Sockets;
 namespace AiFortress;
 
 /// <summary>
-/// Fallback for systems without nft: a chain of its own ("AIFORTRESS") jumped to from OUTPUT, in both iptables and,
+/// Fallback for systems without nft: a chain of its own ("LLM-NETWORK") jumped to from OUTPUT, in both iptables and,
 /// when installed, ip6tables. Unlike the nftables table, an update is not atomic.
 /// </summary>
 internal sealed class IptablesFirewall(ICommandRunner commands, Func<string, bool> hasCommand) : IFirewallController
 {
-    internal const string Chain = "AIFORTRESS";
+    internal const string Chain = "LLM-NETWORK";
 
     private IEnumerable<(string Tool, AddressFamily Family)> Tools()
     {

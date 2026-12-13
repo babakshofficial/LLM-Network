@@ -1,22 +1,23 @@
 [Unit]
-Description=Location rule protection service
+Description=LLM-Network protection service
 Documentation=https://github.com/babakshofficial/LLM-Network
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/lib/aifortress/aifortressd
+ExecStart=/usr/lib/llm-network/llm-networkd
 # SIGTERM lifts every protection layer before the service exits.
 KillSignal=SIGTERM
 TimeoutStopSec=45
 Restart=on-failure
 RestartSec=5
-# /run/aifortress holds the control socket; /var/lib/aifortress holds backups and ownership records.
-RuntimeDirectory=aifortress
+# /run/llm-network holds the control socket; /var/lib/llm-network holds backups and ownership records;
+# /etc/llm-network holds the settings.
+RuntimeDirectory=llm-network
 RuntimeDirectoryMode=0755
-StateDirectory=aifortress
-ConfigurationDirectory=aifortress
+StateDirectory=llm-network
+ConfigurationDirectory=llm-network
 
 [Install]
 WantedBy=multi-user.target

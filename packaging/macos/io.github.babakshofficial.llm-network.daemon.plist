@@ -7,10 +7,10 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.aifortress.daemon</string>
+	<string>io.github.babakshofficial.llm-network.daemon</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Library/Application Support/AiFortress/aifortressd</string>
+		<string>/Library/Application Support/LLM-Network/llm-networkd</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
@@ -22,8 +22,8 @@
 	<key>ExitTimeOut</key>
 	<integer>45</integer>
 	<key>StandardOutPath</key>
-	<string>/Library/Logs/AiFortress/aifortressd.log</string>
+	<string>/Library/Logs/LLM-Network/llm-networkd.log</string>
 	<key>StandardErrorPath</key>
-	<string>/Library/Logs/AiFortress/aifortressd.log</string>
+	<string>/Library/Logs/LLM-Network/llm-networkd.log</string>
 </dict>
 </plist>

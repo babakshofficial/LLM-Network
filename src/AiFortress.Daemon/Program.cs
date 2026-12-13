@@ -6,13 +6,13 @@ namespace AiFortress;
 internal sealed record DaemonOptions(bool RemoveProtection, bool DryRun, string? Root, string? Socket)
 {
     public const string Usage = """
-        Usage: aifortressd [--dry-run [--root DIR]] [--socket PATH]
-               aifortressd --remove-protection [--dry-run --root DIR]
+        Usage: llm-networkd [--dry-run [--root DIR]] [--socket PATH]
+               llm-networkd --remove-protection [--dry-run --root DIR]
 
           --remove-protection  Lift every protection layer and exit (0 removed, 1 failed, 2 service running).
           --dry-run            Record system commands instead of running them and edit files under --root.
           --root DIR           Directory standing in for / in a dry run (default: a new temporary directory).
-          --socket PATH        Control socket (default: /run/aifortress/ctl.sock on Linux, /var/run/aifortress/ctl.sock
+          --socket PATH        Control socket (default: /run/llm-network/ctl.sock on Linux, /var/run/llm-network/ctl.sock
                                on macOS, under --root in a dry run).
         """;
 
@@ -46,12 +46,12 @@ internal static class Program
         }
         if (!options.DryRun && Environment.UserName != "root")
         {
-            Console.Error.WriteLine("aifortressd must run as root. Use --dry-run to try it without changing the system.");
+            Console.Error.WriteLine("llm-networkd must run as root. Use --dry-run to try it without changing the system.");
             return 1;
         }
 
         var root = options.DryRun
-            ? new UnixRoot(options.Root ?? Directory.CreateTempSubdirectory("aifortressd-").FullName)
+            ? new UnixRoot(options.Root ?? Directory.CreateTempSubdirectory("llm-networkd-").FullName)
             : UnixRoot.System;
         var macOS = OperatingSystem.IsMacOS();
         var layout = macOS ? UnixLayout.MacOS : UnixLayout.Linux;

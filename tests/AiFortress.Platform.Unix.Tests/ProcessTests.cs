@@ -100,7 +100,7 @@ public sealed class LinuxProtectionTests
         using var scratch = new ScratchRoot();
         scratch.Write("/etc/hosts", "127.0.0.1 localhost\n");
         var commands = new DryRunCommandRunner((line, _) =>
-            line == "nft list table inet aifortress" ? new CommandResult(1, "Error: No such file or directory") : null);
+            line == "nft list table inet llm_network" ? new CommandResult(1, "Error: No such file or directory") : null);
         var terminator = new DryRunTerminator();
         var (platform, _) = LinuxProtection.Create(scratch.Root, commands, terminator, name => name == "nft");
         var enforcer = new ProtectionEnforcer(ServiceCatalog.Supported, platform,
@@ -111,7 +111,7 @@ public sealed class LinuxProtectionTests
 
         Assert.True(await enforcer.ReconcileAsync(config, true, (key, args) => log.Add($"{key} {string.Join(",", args)}")));
         Assert.Contains("0.0.0.0 claude.ai", File.ReadAllLines(scratch.Path("/etc/hosts")));
-        Assert.True(File.Exists(scratch.Path("/etc/opt/chrome/policies/managed/aifortress.json")));
+        Assert.True(File.Exists(scratch.Path("/etc/opt/chrome/policies/managed/llm-network.json")));
         Assert.Contains("nft -f -", commands.Commands);
         Assert.Equal(["LayerEnabled LayerFirewall", "LayerEnabled LayerHosts", "LayerEnabled LayerBrowser"], log);
 

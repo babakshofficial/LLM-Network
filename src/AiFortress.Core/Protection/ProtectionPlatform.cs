@@ -30,6 +30,9 @@ internal interface IFirewallController
 
 internal interface IHostsFileController
 {
+    /// <summary>The comment lines that mark this app's entries.</summary>
+    HostsMarkers Markers { get; }
+
     string[] ReadLines();
 
     /// <summary>Atomically replaces the hosts file contents.</summary>

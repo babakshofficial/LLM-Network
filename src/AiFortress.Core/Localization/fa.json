@@ -96,6 +96,8 @@
     "UnknownZoneIds@unix": "حداقل یک شناسهٔ معتبر منطقهٔ زمانی وارد کنید.",
     "TimeZoneChanged@unix": "منطقهٔ زمانی به ‎{0}‎ تغییر کرد.",
     "TimeZoneError@unix": "تغییر منطقهٔ زمانی ممکن نبود. {0}",
-    "CleanupError@unix": "برخی قواعد محافظت پاک نشدند. برای تلاش دوباره، دستور ‎sudo aifortressd --remove-protection‎ را اجرا کنید."
+    "CleanupError@unix": "برخی قواعد محافظت پاک نشدند. برای تلاش دوباره، دستور ‎sudo llm-networkd --remove-protection‎ را اجرا کنید.",
+    "Open@unix": "باز کردن LLM-Network",
+    "Started@unix": "LLM-Network اجرا شد."
   }
 }

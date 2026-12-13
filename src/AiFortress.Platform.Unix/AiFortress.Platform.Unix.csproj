@@ -9,9 +9,9 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AiFortress.Platform.Unix.Tests" />
-    <InternalsVisibleTo Include="aifortressd" />
+    <InternalsVisibleTo Include="llm-networkd" />
     <InternalsVisibleTo Include="AiFortress.Daemon.Tests" />
-    <InternalsVisibleTo Include="aifortress" />
+    <InternalsVisibleTo Include="llm-network" />
     <InternalsVisibleTo Include="AiFortress.Desktop.Tests" />
   </ItemGroup>
   <ItemGroup>

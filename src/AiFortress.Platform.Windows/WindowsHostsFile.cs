@@ -5,6 +5,8 @@ internal sealed class WindowsHostsFile(ICommandRunner commands, string? path = n
 {
     private readonly string _path = path ?? Path.Combine(Environment.SystemDirectory, @"drivers\etc\hosts");
 
+    public HostsMarkers Markers => HostsMarkers.Windows;
+
     public string[] ReadLines() => File.ReadAllLines(_path);
 
     public void ReplaceLines(IReadOnlyList<string> lines)

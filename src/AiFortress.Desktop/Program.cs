@@ -5,7 +5,7 @@ namespace AiFortress;
 internal sealed record DesktopOptions(bool Background, string? Socket)
 {
     public const string Usage = """
-        Usage: aifortress [--background] [--socket PATH]
+        Usage: llm-network [--background] [--socket PATH]
 
           --background   Start in the tray without opening the panel (used at sign-in).
           --socket PATH  The protection service's control socket (default: the service's standard location).

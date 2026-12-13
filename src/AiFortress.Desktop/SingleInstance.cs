@@ -28,7 +28,7 @@ internal sealed class SingleInstance : IDisposable
         {
             var runtime = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
             var directory = !string.IsNullOrEmpty(runtime) ? runtime : Path.GetTempPath(); // macOS: a per-user folder.
-            return Path.Combine(directory, "aifortress-tray.sock");
+            return Path.Combine(directory, "llm-network-tray.sock");
         }
     }
 

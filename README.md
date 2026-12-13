@@ -68,9 +68,9 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 | `src/AiFortress.Core/Protection/` | Protection layer ordering and the interfaces each platform implements |
 | `src/AiFortress.Platform.Windows/` | Windows protection and time zone integration |
 | `src/AiFortress.Platform.Unix/` | Linux protection (nftables or iptables, /etc/hosts, Chromium policies, /proc, timedatectl) and, under `MacOS/`, macOS protection (pf anchor, Managed Preferences, ps, systemsetup) |
-| `src/AiFortress.Daemon/` | `aifortressd`, the Linux and macOS background service that runs checks as root and serves trays over a local socket |
+| `src/AiFortress.Daemon/` | `llm-networkd`, the Linux and macOS background service that runs checks as root and serves trays over a local socket |
 | `src/AiFortress/Ui/` | Windows Forms and tray controls |
-| `src/AiFortress.Desktop/` | `aifortress`, the Linux and macOS tray and panel (Avalonia), a client of the background service |
+| `src/AiFortress.Desktop/` | `llm-network`, the Linux and macOS tray and panel (Avalonia), a client of the background service |
 | `tests/AiFortress.Tests/` | Windows regression checks |
 | `tests/AiFortress.Core.Tests/` | Cross-platform tests for the shared core |
 | `tests/AiFortress.Platform.Windows.Tests/` | netsh, hosts and registry policy behavior checked against fakes |

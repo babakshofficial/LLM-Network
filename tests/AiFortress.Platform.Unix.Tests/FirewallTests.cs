@@ -9,13 +9,13 @@ public sealed class NftablesFirewallTests
 
     [Theory]
     [InlineData(0, "", true, false)]
-    [InlineData(1, "Error: No such file or directory\nlist table inet aifortress", false, false)]
+    [InlineData(1, "Error: No such file or directory\nlist table inet llm_network", false, false)]
     [InlineData(1, "Operation not permitted (you must be root)", false, true)]
     public async Task QueryListsTheOwnTable(int exitCode, string message, bool present, bool failed)
     {
         var commands = new DryRunCommandRunner((_, _) => new CommandResult(exitCode, message));
         var query = await new NftablesFirewall(commands).QueryAsync();
-        Assert.Equal(["nft list table inet aifortress"], commands.Commands);
+        Assert.Equal(["nft list table inet llm_network"], commands.Commands);
         Assert.Equal(present, query.Present);
         Assert.Equal(failed, query.Failure is CommandFailedException);
     }
@@ -27,9 +27,9 @@ public sealed class NftablesFirewallTests
         await new NftablesFirewall(commands).ApplyAsync(Addresses, replaceExisting: false);
         Assert.Equal(["nft -f -"], commands.Commands);
         Assert.Equal("""
-            add table inet aifortress
-            delete table inet aifortress
-            table inet aifortress {
+            add table inet llm_network
+            delete table inet llm_network
+            table inet llm_network {
             	set v4 {
             		type ipv4_addr
             		elements = { 192.0.2.1, 198.51.100.7 }
@@ -60,7 +60,7 @@ public sealed class NftablesFirewallTests
     {
         var commands = new DryRunCommandRunner((_, _) => new CommandResult(1, "Operation not permitted"));
         var failure = await Assert.ThrowsAsync<CommandFailedException>(() => new NftablesFirewall(commands).RemoveAsync());
-        Assert.Equal(["nft delete table inet aifortress"], commands.Commands);
+        Assert.Equal(["nft delete table inet llm_network"], commands.Commands);
         Assert.Equal("Operation not permitted", failure.Message);
     }
 
@@ -89,13 +89,13 @@ public sealed class NftablesFirewallTests
     }
 
     /// <summary>
-    /// Applies and removes the real table. Runs only as root with AIFORTRESS_REAL_NFT=1, inside a private network
+    /// Applies and removes the real table. Runs only as root with LLM_NETWORK_REAL_NFT=1, inside a private network
     /// namespace (CI: sudo unshare --net), so the host firewall is never touched.
     /// </summary>
     [Fact]
     public async Task RealNftablesAppliesAndRemovesTheTable()
     {
-        if (Environment.GetEnvironmentVariable("AIFORTRESS_REAL_NFT") != "1")
+        if (Environment.GetEnvironmentVariable("LLM_NETWORK_REAL_NFT") != "1")
             return;
         Assert.Equal("root", Environment.UserName); // Requested but not privileged: fail rather than pass silently.
         var commands = new UnixCommandRunner();
@@ -128,17 +128,17 @@ public sealed class IptablesFirewallTests
     public async Task ApplyCreatesTheChainForEachFamilyAndJumpsToItOnce()
     {
         var commands = new DryRunCommandRunner((line, _) =>
-            line.EndsWith("-S AIFORTRESS") || line.Contains("-C OUTPUT") ? new CommandResult(1, Missing) : null);
+            line.EndsWith("-S LLM-NETWORK") || line.Contains("-C OUTPUT") ? new CommandResult(1, Missing) : null);
         await new IptablesFirewall(commands, _ => true)
             .ApplyAsync([IPAddress.Parse("192.0.2.1"), IPAddress.Parse("2001:db8::1")], replaceExisting: false);
 
         Assert.Equal([
-            "iptables -w -S AIFORTRESS", "iptables -w -N AIFORTRESS", "iptables -w -F AIFORTRESS",
-            "iptables -w -A AIFORTRESS -d 192.0.2.1 -j REJECT",
-            "iptables -w -C OUTPUT -j AIFORTRESS", "iptables -w -I OUTPUT -j AIFORTRESS",
-            "ip6tables -w -S AIFORTRESS", "ip6tables -w -N AIFORTRESS", "ip6tables -w -F AIFORTRESS",
-            "ip6tables -w -A AIFORTRESS -d 2001:db8::1 -j REJECT",
-            "ip6tables -w -C OUTPUT -j AIFORTRESS", "ip6tables -w -I OUTPUT -j AIFORTRESS"], commands.Commands);
+            "iptables -w -S LLM-NETWORK", "iptables -w -N LLM-NETWORK", "iptables -w -F LLM-NETWORK",
+            "iptables -w -A LLM-NETWORK -d 192.0.2.1 -j REJECT",
+            "iptables -w -C OUTPUT -j LLM-NETWORK", "iptables -w -I OUTPUT -j LLM-NETWORK",
+            "ip6tables -w -S LLM-NETWORK", "ip6tables -w -N LLM-NETWORK", "ip6tables -w -F LLM-NETWORK",
+            "ip6tables -w -A LLM-NETWORK -d 2001:db8::1 -j REJECT",
+            "ip6tables -w -C OUTPUT -j LLM-NETWORK", "ip6tables -w -I OUTPUT -j LLM-NETWORK"], commands.Commands);
     }
 
     [Fact]
@@ -146,8 +146,8 @@ public sealed class IptablesFirewallTests
     {
         var commands = new DryRunCommandRunner();
         await new IptablesFirewall(commands, _ => false).ApplyAsync([IPAddress.Parse("192.0.2.1")], replaceExisting: true);
-        Assert.Equal(["iptables -w -S AIFORTRESS", "iptables -w -F AIFORTRESS",
-            "iptables -w -A AIFORTRESS -d 192.0.2.1 -j REJECT", "iptables -w -C OUTPUT -j AIFORTRESS"], commands.Commands);
+        Assert.Equal(["iptables -w -S LLM-NETWORK", "iptables -w -F LLM-NETWORK",
+            "iptables -w -A LLM-NETWORK -d 192.0.2.1 -j REJECT", "iptables -w -C OUTPUT -j LLM-NETWORK"], commands.Commands);
     }
 
     [Fact]
@@ -157,16 +157,16 @@ public sealed class IptablesFirewallTests
         var commands = new DryRunCommandRunner((line, _) =>
             line.Contains("-C OUTPUT") ? new CommandResult(jumps-- > 0 ? 0 : 1, "") : null);
         await new IptablesFirewall(commands, _ => false).RemoveAsync();
-        Assert.Equal(["iptables -w -S AIFORTRESS",
-            "iptables -w -C OUTPUT -j AIFORTRESS", "iptables -w -D OUTPUT -j AIFORTRESS",
-            "iptables -w -C OUTPUT -j AIFORTRESS", "iptables -w -D OUTPUT -j AIFORTRESS",
-            "iptables -w -C OUTPUT -j AIFORTRESS",
-            "iptables -w -F AIFORTRESS", "iptables -w -X AIFORTRESS"], commands.Commands);
+        Assert.Equal(["iptables -w -S LLM-NETWORK",
+            "iptables -w -C OUTPUT -j LLM-NETWORK", "iptables -w -D OUTPUT -j LLM-NETWORK",
+            "iptables -w -C OUTPUT -j LLM-NETWORK", "iptables -w -D OUTPUT -j LLM-NETWORK",
+            "iptables -w -C OUTPUT -j LLM-NETWORK",
+            "iptables -w -F LLM-NETWORK", "iptables -w -X LLM-NETWORK"], commands.Commands);
     }
 
     [Theory]
     [InlineData(Missing, false)]
-    [InlineData("iptables v1.8.10 (nf_tables): chain `AIFORTRESS' in table `filter' does not exist", false)]
+    [InlineData("iptables v1.8.10 (nf_tables): chain `LLM-NETWORK' in table `filter' does not exist", false)]
     [InlineData("iptables v1.8.10 (nf_tables): Could not fetch rule set generation id: Permission denied (you must be root)", true)]
     public async Task QueryTellsAMissingChainFromAFailure(string message, bool failed)
     {
