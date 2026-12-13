@@ -76,6 +76,25 @@
     "CountryFR": "France",
     "CountryJP": "Japan",
     "CountrySG": "Singapore",
-    "CountryAU": "Australia"
+    "CountryAU": "Australia",
+    "ServiceUnavailable": "The protection service is not running. Retrying…",
+    "ReadOnly": "Only administrators can change these settings.",
+    "NotAuthorized": "Only administrators can do that.",
+    "ServiceStopped": "Protection is stopped.",
+    "MacBrowserPolicy": "Chrome and Edge on macOS (experimental)",
+    "WindowsTimeZone@unix": "System time zone",
+    "Firewall@linux": "Block via the firewall (nftables)",
+    "Firewall@macos": "Block via the firewall (pf)",
+    "LayerFirewall@unix": "Firewall",
+    "AllowedTimeZones@unix": "Allowed time zones",
+    "AllowedTimeZonesHint@unix": "One per line, such as America/Toronto or Eastern Standard Time.",
+    "SetTimeZoneHint@unix": "Apply the selected time zone to this computer and check again.",
+    "SettingTimeZone@unix": "Applying the time zone…",
+    "TimeZoneSet@unix": "Time zone updated.",
+    "TimeZoneNotSet@unix": "The time zone was not changed. See activity.",
+    "UnknownZoneIds@unix": "Enter at least one valid time zone ID.",
+    "TimeZoneChanged@unix": "Time zone set to {0}.",
+    "TimeZoneError@unix": "Could not change the time zone. {0}",
+    "CleanupError@unix": "Some protection rules could not be removed. Run \"sudo llm-networkd --remove-protection\" to retry."
   }
 }

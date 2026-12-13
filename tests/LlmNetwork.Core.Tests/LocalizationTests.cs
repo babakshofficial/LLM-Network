@@ -28,6 +28,29 @@ public sealed class LocalizationTests
             Assert.Empty(english.Except(Keys(language.Code)));
     }
 
+    [Theory]
+    [InlineData(new string[0], "Block via Windows Firewall", "Windows time zone")]
+    [InlineData(new[] { "@linux", "@unix" }, "Block via the firewall (nftables)", "System time zone")]
+    [InlineData(new[] { "@macos", "@unix" }, "Block via the firewall (pf)", "System time zone")]
+    public void PlatformWordingReplacesWindowsWordingOnlyOffWindows(string[] suffixes, string firewall, string zone)
+    {
+        var previous = Localization.PlatformSuffixes;
+        try
+        {
+            Localization.PlatformSuffixes = suffixes;
+            var english = Localization.ForLanguage("en");
+            Assert.Equal(firewall, english["Firewall"]);
+            Assert.Equal(zone, english["WindowsTimeZone"]);
+            Assert.Equal("Hosts file", english["LayerHosts"]);
+            if (suffixes.Length > 0)
+                Assert.DoesNotContain("ویندوز", Localization.ForLanguage("fa")["SetTimeZone"] + Localization.ForLanguage("fa")["WindowsTimeZone"]);
+        }
+        finally
+        {
+            Localization.PlatformSuffixes = previous;
+        }
+    }
+
     [Fact]
     public void EveryCountryHasALabel()
     {

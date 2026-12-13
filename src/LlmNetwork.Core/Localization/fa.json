@@ -76,6 +76,26 @@
     "CountryFR": "فرانسه",
     "CountryJP": "ژاپن",
     "CountrySG": "سنگاپور",
-    "CountryAU": "استرالیا"
+    "CountryAU": "استرالیا",
+    "ServiceUnavailable": "سرویس محافظت اجرا نمی‌شود. در حال تلاش دوباره…",
+    "ReadOnly": "فقط مدیران سیستم می‌توانند این تنظیمات را تغییر دهند.",
+    "NotAuthorized": "این کار فقط برای مدیران سیستم مجاز است.",
+    "ServiceStopped": "محافظت متوقف شده است.",
+    "MacBrowserPolicy": "Chrome و Edge در macOS (آزمایشی)",
+    "WindowsTimeZone@unix": "منطقهٔ زمانی سیستم",
+    "Firewall@linux": "مسدودسازی با فایروال (nftables)",
+    "Firewall@macos": "مسدودسازی با فایروال (pf)",
+    "LayerFirewall@unix": "فایروال",
+    "AllowedTimeZones@unix": "منطقه‌های زمانی مجاز",
+    "AllowedTimeZonesHint@unix": "در هر خط یک شناسه، مثل America/Toronto یا Eastern Standard Time.",
+    "SetTimeZone@unix": "تغییر منطقهٔ زمانی",
+    "SetTimeZoneHint@unix": "منطقهٔ انتخابی روی این رایانه اعمال و اتصال دوباره بررسی می‌شود.",
+    "SettingTimeZone@unix": "در حال تغییر منطقهٔ زمانی…",
+    "TimeZoneSet@unix": "منطقهٔ زمانی به‌روز شد.",
+    "TimeZoneNotSet@unix": "تغییر اعمال نشد. فعالیت‌ها را ببینید.",
+    "UnknownZoneIds@unix": "حداقل یک شناسهٔ معتبر منطقهٔ زمانی وارد کنید.",
+    "TimeZoneChanged@unix": "منطقهٔ زمانی به ‎{0}‎ تغییر کرد.",
+    "TimeZoneError@unix": "تغییر منطقهٔ زمانی ممکن نبود. {0}",
+    "CleanupError@unix": "برخی قواعد محافظت پاک نشدند. برای تلاش دوباره، دستور ‎sudo llm-networkd --remove-protection‎ را اجرا کنید."
   }
 }

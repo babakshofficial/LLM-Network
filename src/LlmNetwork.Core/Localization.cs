@@ -18,13 +18,25 @@ internal sealed class Localization(string code, string name, bool rightToLeft, D
         Catalogs.FirstOrDefault(language => language.Code.Equals(code, StringComparison.OrdinalIgnoreCase))
         ?? Catalogs[0];
 
-    public string this[string key] =>
-        messages.GetValueOrDefault(key) ?? Catalogs[0].MessageOrKey(key);
+    /// <summary>
+    /// Suffixes tried before a plain key, so "Firewall@linux" or "Firewall@unix" can replace "Firewall" where the
+    /// wording differs. Windows has none, so it always uses the plain keys.
+    /// </summary>
+    internal static IReadOnlyList<string> PlatformSuffixes { get; set; } =
+        OperatingSystem.IsLinux() ? ["@linux", "@unix"] : OperatingSystem.IsMacOS() ? ["@macos", "@unix"] : [];
+
+    public string this[string key] => Lookup(key) ?? Catalogs[0].Lookup(key) ?? key;
 
     public string Format(string key, params object[] values) =>
         string.Format(CultureInfo.InvariantCulture, this[key], values);
 
-    private string MessageOrKey(string key) => messages.GetValueOrDefault(key, key);
+    private string? Lookup(string key)
+    {
+        foreach (var suffix in PlatformSuffixes)
+            if (messages.TryGetValue(key + suffix, out var message))
+                return message;
+        return messages.GetValueOrDefault(key);
+    }
 
     private static IReadOnlyList<Localization> LoadCatalogs()
     {
