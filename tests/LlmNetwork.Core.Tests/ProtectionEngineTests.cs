@@ -51,7 +51,7 @@ public sealed class ProtectionEngineTests : IDisposable
     }
 
     [Fact]
-    public async Task ConcurrentRequestsShareOneCheck()
+    public Task ConcurrentRequestsShareOneCheck() => SingleThread.Run(async () =>
     {
         using var engine = Create();
         var statusChanges = 0;
@@ -68,10 +68,10 @@ public sealed class ProtectionEngineTests : IDisposable
         Assert.Equal(new StatusPresentation("Matching", StatusTone.Green), engine.Status);
         Assert.Equal(["Started", "CheckCompleted"], Keys(engine));
         Assert.Equal(["US", Zone], engine.Activity[^1].Arguments);
-    }
+    });
 
     [Fact]
-    public async Task AMismatchAsksForBlockingAndLogsLayerEntriesFirst()
+    public Task AMismatchAsksForBlockingAndLogsLayerEntriesFirst() => SingleThread.Run(async () =>
     {
         _country = "DE";
         _enforceOverride = (_, _, log) =>
@@ -85,10 +85,10 @@ public sealed class ProtectionEngineTests : IDisposable
         Assert.True(_enforced.Single().Block);
         Assert.Equal(["Started", "LayerEnabled", "CheckCompleted"], Keys(engine));
         Assert.Equal(new StatusPresentation("Mismatch", StatusTone.Red), engine.Status);
-    }
+    });
 
     [Fact]
-    public async Task EnforcementProblemsNeedAttentionAndRecover()
+    public Task EnforcementProblemsNeedAttentionAndRecover() => SingleThread.Run(async () =>
     {
         _enforceOverride = (_, _, _) => Task.FromResult(false);
         using var engine = Create();
@@ -104,20 +104,20 @@ public sealed class ProtectionEngineTests : IDisposable
         _enforceOverride = null;
         await engine.CheckNowAsync();
         Assert.Equal("Matching", engine.Status.Key);
-    }
+    });
 
     [Fact]
-    public async Task AnUnknownCountryIsUnverified()
+    public Task AnUnknownCountryIsUnverified() => SingleThread.Run(async () =>
     {
         _country = "";
         using var engine = Create();
         await engine.CheckNowAsync();
         Assert.Equal("NetworkUnknown", engine.Activity[^1].Key);
         Assert.Equal(new StatusPresentation("Unverified", StatusTone.Amber), engine.Status);
-    }
+    });
 
     [Fact]
-    public async Task SavingRuleChangesRechecksAndRaisesSettingsChanged()
+    public Task SavingRuleChangesRechecksAndRaisesSettingsChanged() => SingleThread.Run(async () =>
     {
         using var engine = Create();
         (AppConfig Previous, AppConfig Next)? change = null;
@@ -134,7 +134,7 @@ public sealed class ProtectionEngineTests : IDisposable
         await engine.CheckNowAsync();
         Assert.Equal("CA", _enforced.Single().Config.CountryCode);
         Assert.Equal("CA", new ConfigStore(ConfigPath).Load(out _).CountryCode);
-    }
+    });
 
     [Theory]
     [InlineData("Language")]
@@ -167,7 +167,7 @@ public sealed class ProtectionEngineTests : IDisposable
     }
 
     [Fact]
-    public async Task ChangingRulesDuringACheckRunsItAgainWithTheNewRules()
+    public Task ChangingRulesDuringACheckRunsItAgainWithTheNewRules() => SingleThread.Run(async () =>
     {
         var release = new TaskCompletionSource();
         var calls = 0;
@@ -190,29 +190,29 @@ public sealed class ProtectionEngineTests : IDisposable
 
         Assert.Equal(["US", "JP"], _enforced.Select(entry => entry.Config.CountryCode));
         Assert.Equal(new StatusPresentation("Mismatch", StatusTone.Red), engine.Status);
-    }
+    });
 
     [Fact]
-    public async Task SettingTheTimeZoneLogsAndRechecks()
+    public Task SettingTheTimeZoneLogsAndRechecks() => SingleThread.Run(async () =>
     {
         string? applied = null;
         using var engine = Create(setTimeZone: id => { applied = id; return Task.CompletedTask; });
         Assert.True(await engine.ApplyTimeZoneAsync(Zone));
         Assert.Equal(Zone, applied);
         Assert.Equal(["Started", "TimeZoneChanged", "CheckCompleted"], Keys(engine));
-    }
+    });
 
     [Fact]
-    public async Task ATimeZoneFailureIsLogged()
+    public Task ATimeZoneFailureIsLogged() => SingleThread.Run(async () =>
     {
         using var engine = Create(setTimeZone: _ => throw new InvalidOperationException("denied"));
         Assert.False(await engine.ApplyTimeZoneAsync(Zone));
         Assert.Equal("TimeZoneError", engine.Activity[^1].Key);
         Assert.Empty(_enforced);
-    }
+    });
 
     [Fact]
-    public async Task ShutdownLiftsProtectionAndStopsFurtherWork()
+    public Task ShutdownLiftsProtectionAndStopsFurtherWork() => SingleThread.Run(async () =>
     {
         using var engine = Create();
         Assert.True(await engine.ShutdownAsync());
@@ -223,10 +223,10 @@ public sealed class ProtectionEngineTests : IDisposable
         Assert.False(engine.SaveSettings(engine.Config.Snapshot()));
         Assert.True(await engine.ShutdownAsync());
         Assert.Single(_enforced);
-    }
+    });
 
     [Fact]
-    public async Task ShutdownReportsLayersThatCouldNotBeRemoved()
+    public Task ShutdownReportsLayersThatCouldNotBeRemoved() => SingleThread.Run(async () =>
     {
         _enforceOverride = (_, block, log) =>
         {
@@ -237,10 +237,10 @@ public sealed class ProtectionEngineTests : IDisposable
         using var engine = Create();
         Assert.False(await engine.ShutdownAsync());
         Assert.Equal("LayerError", engine.Activity[^1].Key);
-    }
+    });
 
     [Fact]
-    public async Task ShutdownWaitsForARunningCheck()
+    public Task ShutdownWaitsForARunningCheck() => SingleThread.Run(async () =>
     {
         var release = new TaskCompletionSource();
         _enforceOverride = async (_, block, _) =>
@@ -261,7 +261,7 @@ public sealed class ProtectionEngineTests : IDisposable
         Assert.True(running.IsCompleted);
         Assert.Equal(2, _enforced.Count);
         Assert.DoesNotContain("CheckCompleted", Keys(engine));
-    }
+    });
 
     [Fact]
     public void TheActivityLogKeepsTheLatestEntries()
