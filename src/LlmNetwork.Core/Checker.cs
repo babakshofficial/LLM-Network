@@ -25,7 +25,7 @@ internal sealed class Checker(HttpClient http, Func<string> readTimeZone)
     {
         var location = await LookupAsync(cancellationToken).ConfigureAwait(false);
         var timeZone = readTimeZone();
-        var timeZoneState = config.AllowedTimezones.Contains(timeZone, StringComparer.OrdinalIgnoreCase)
+        var timeZoneState = TimeZoneIds.Matches(timeZone, config.AllowedTimezones)
             ? CheckState.Ok : CheckState.Violation;
         if (location is not { } found)
             return new CheckResult(TimeZoneState: timeZoneState, TimeZone: timeZone);

@@ -120,4 +120,31 @@ public sealed class ConfigStoreTests : IDisposable
     {
         Assert.Equal([Zone, "UTC"], AppConfig.ParseTimezones([" Pacific Standard Time ", "", null, "pacific standard time", "UTC"]));
     }
+
+    [Fact]
+    public void FilesWithoutASchemaVersionLoadAsTheCurrentVersion()
+    {
+        var path = PathFor("v1.json");
+        File.WriteAllText(path, """{"CountryCode":"CA","AllowedTimezones":["Eastern Standard Time"]}""");
+        var config = new ConfigStore(path).Load(out _);
+        Assert.Equal(AppConfig.CurrentSchemaVersion, config.SchemaVersion);
+        Assert.Equal(["Eastern Standard Time"], config.AllowedTimezones);
+    }
+
+    [Fact]
+    public void SavedFilesRecordTheSchemaVersionAndKeepIanaIds()
+    {
+        var path = PathFor("v2.json");
+        new ConfigStore(path).Save(new AppConfig { CountryCode = "CA", AllowedTimezones = ["America/Toronto", "Atlantic Standard Time"] });
+        Assert.Contains("\"SchemaVersion\": 2", File.ReadAllText(path));
+        Assert.Equal(["America/Toronto", "Atlantic Standard Time"], new ConfigStore(path).Load(out _).AllowedTimezones);
+    }
+
+    [Fact]
+    public void ANewerSchemaVersionIsNotDowngraded()
+    {
+        var path = PathFor("v9.json");
+        File.WriteAllText(path, """{"SchemaVersion":9,"CountryCode":"GB"}""");
+        Assert.Equal(9, new ConfigStore(path).Load(out _).SchemaVersion);
+    }
 }

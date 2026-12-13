@@ -7,6 +7,13 @@ internal sealed class AppConfig
     public const int MinimumInterval = 5;
     public const int MaximumInterval = 3600;
 
+    /// <summary>
+    /// 2 adds this field and allows IANA time zone IDs next to Windows IDs. Files without it are version 1 and load
+    /// unchanged; builds that predate it ignore the field, so a saved file still opens in them.
+    /// </summary>
+    public const int CurrentSchemaVersion = 2;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public string CountryCode { get; set; } = "US";
     public string Language { get; set; } = "en";
     public int CheckIntervalSeconds { get; set; } = 30;
@@ -51,6 +58,8 @@ internal sealed class AppConfig
 
     internal void Normalize()
     {
+        // Keep a newer version so this build does not claim to understand a file written by a later one.
+        SchemaVersion = Math.Max(SchemaVersion, CurrentSchemaVersion);
         CountryCode = CountryCode?.Trim().ToUpperInvariant() ?? "US";
         if (!Countries.ContainsKey(CountryCode))
             CountryCode = "US";

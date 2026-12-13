@@ -55,6 +55,19 @@ public sealed class CheckerTests
     }
 
     [Fact]
+    public async Task AnIanaTimeZoneSatisfiesItsWindowsEquivalent()
+    {
+        using var http = new HttpClient(new FakeHttp(_ => Reply("""{"ip":"192.0.2.14","country":"CA"}""")));
+        var config = new AppConfig { CountryCode = "CA", AllowedTimezones = [.. AppConfig.Countries["CA"]] };
+        var result = await new Checker(http, () => "America/Toronto").RunAsync(config, CancellationToken.None);
+        Assert.Equal(CheckState.Ok, result.TimeZoneState);
+        Assert.Equal("America/Toronto", result.TimeZone);
+
+        result = await new Checker(http, () => "Europe/Paris").RunAsync(config, CancellationToken.None);
+        Assert.Equal(CheckState.Violation, result.TimeZoneState);
+    }
+
+    [Fact]
     public async Task OfflineStaysUnknownAndOnlyBlocksWhenFailClosed()
     {
         using var http = new HttpClient(new FakeHttp(_ => throw new HttpRequestException()));
