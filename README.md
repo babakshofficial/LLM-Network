@@ -52,6 +52,7 @@ dotnet test tests/LlmNetwork.Core.Tests -c Release --no-build
 dotnet test tests/LlmNetwork.Platform.Windows.Tests -c Release --no-build
 dotnet test tests/LlmNetwork.Platform.Unix.Tests -c Release --no-build   # Linux and macOS only
 dotnet test tests/LlmNetwork.Daemon.Tests -c Release --no-build          # Linux and macOS only
+dotnet test tests/LlmNetwork.Desktop.Tests -c Release --no-build         # Linux and macOS only
 ./scripts/publish.ps1 -Version 1.1.0
 ```
 
@@ -69,16 +70,18 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 | `src/LlmNetwork.Platform.Unix/` | Linux protection (nftables or iptables, /etc/hosts, Chromium policies, /proc, timedatectl) and, under `MacOS/`, macOS protection (pf anchor, Managed Preferences, ps, systemsetup) |
 | `src/LlmNetwork.Daemon/` | `llm-networkd`, the Linux and macOS background service that runs checks as root and serves trays over a local socket |
 | `src/LlmNetwork/Ui/` | Windows Forms and tray controls |
+| `src/LlmNetwork.Desktop/` | `llm-network`, the Linux and macOS tray and panel (Avalonia), a client of the background service |
 | `tests/LlmNetwork.Tests/` | Windows regression checks |
 | `tests/LlmNetwork.Core.Tests/` | Cross-platform tests for the shared core |
 | `tests/LlmNetwork.Platform.Windows.Tests/` | netsh, hosts and registry policy behavior checked against fakes |
 | `tests/LlmNetwork.Platform.Unix.Tests/` | Linux and macOS adapters checked against a scratch root and recorded commands |
 | `tests/LlmNetwork.Daemon.Tests/` | The background service end to end over its socket, including administrator checks |
+| `tests/LlmNetwork.Desktop.Tests/` | The Linux and macOS panel logic against a fake service, and the real window rendered headless |
 | `scripts/`, `packaging/` | Release packaging and installation; `packaging/linux/` holds the systemd unit, `packaging/macos/` the launchd job |
 
 ### Add a language
 
-Copy `src/LlmNetwork.Core/Localization/en.json` to a UTF-8 file such as `de.json` in the same directory. Set `Name` to the language’s name as it should appear in the picker, set `RightToLeft` for its writing direction, and translate the values in `Messages`. Preserve the message keys and placeholders such as `{0}`. The next build discovers the new language automatically and uses English for any missing keys.
+Copy `src/LlmNetwork.Core/Localization/en.json` to a UTF-8 file such as `de.json` in the same directory. Set `Name` to the language’s name as it should appear in the picker, set `RightToLeft` for its writing direction, and translate the values in `Messages`. Preserve the message keys and placeholders such as `{0}`. Keys ending in `@unix`, `@linux` or `@macos` replace the plain key on those systems, where the Windows wording does not fit. The next build discovers the new language automatically and uses English for any missing keys.
 
 ### Add a service
 
