@@ -5,9 +5,18 @@ on:
     branches: ['**']
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to package without publishing a release (for example 1.2.0-rc.1)
+        required: true
+        default: 0.0.0-ci
 
 permissions:
   contents: read
+
+env:
+  NFPM_VERSION: 2.49.2
 
 jobs:
   build:
@@ -51,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14]
+        os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
@@ -76,14 +85,139 @@ jobs:
           if [ ! -x /usr/sbin/nft ]; then
             sudo apt-get update -q && sudo apt-get install -y -q nftables
           fi
-          # A new network namespace has its own empty ruleset, so the runner's firewall is never touched.
+          # A new network namespace has its own empty ruleset, so the runner's firewall is never touched. Its loopback
+          # interface starts down; the test runner talks to its test host over localhost, so bring it up first.
           sudo env "PATH=$PATH" "DOTNET_ROOT=${DOTNET_ROOT:-}" LLM_NETWORK_REAL_NFT=1 \
-            unshare --net dotnet test tests/AiFortress.Platform.Unix.Tests -c Release --no-build \
-            --filter "FullyQualifiedName~RealNftables"
+            unshare --net sh -c 'ip link set lo up && dotnet test tests/AiFortress.Platform.Unix.Tests -c Release \
+              --no-build --filter "FullyQualifiedName~RealNftables"'
+
+  package-linux:
+    # Tags build release packages; a manual run builds them for testing without publishing a release.
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    needs: build-unix
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install nfpm
+        shell: bash
+        run: |
+          archive="nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          base="https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/checksums.txt"
+          grep " $archive\$" checksums.txt | sha256sum --strict --check
+          mkdir -p nfpm && tar -xzf "$archive" -C nfpm nfpm
+          echo "$RUNNER_TEMP/nfpm" >> "$GITHUB_PATH"
+      - name: Choose the version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; else version="$INPUT_VERSION"; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build the packages
+        shell: bash
+        run: ./scripts/publish.sh linux "$VERSION" --arch "${{ matrix.arch }}" --output artifacts/release
+      - name: Install, run and purge the .deb
+        if: matrix.arch == 'x64'
+        shell: bash
+        run: ./scripts/smoke-linux.sh artifacts/release
+      - name: Install, run and erase the .rpm on Fedora
+        if: matrix.arch == 'x64'
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD/artifacts/release:/pkg:ro" fedora:41 bash -c '
+            set -e
+            dnf install -y -q --setopt=install_weak_deps=False /pkg/llm-network-*.x86_64.rpm
+            llm-networkd --remove-protection
+            rpm -e llm-network
+            test ! -e /usr/lib/llm-network'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: artifacts/release/*
+          if-no-files-found: error
+
+  package-macos:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    needs: build-unix
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    # Apple silicon builds both architectures; only the native one can be installed and tested here.
+    runs-on: macos-15
+    env:
+      # Optional. Without them the package is built unsigned.
+      APPLE_CERTIFICATES_P12: ${{ secrets.APPLE_CERTIFICATES_P12 }}
+      APPLE_CERTIFICATES_PASSWORD: ${{ secrets.APPLE_CERTIFICATES_PASSWORD }}
+      APPLE_APP_IDENTITY: ${{ secrets.APPLE_APP_IDENTITY }}
+      APPLE_INSTALLER_IDENTITY: ${{ secrets.APPLE_INSTALLER_IDENTITY }}
+      APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+      APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+      APPLE_NOTARY_ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Import signing certificates
+        if: env.APPLE_CERTIFICATES_P12 != ''
+        shell: bash
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          echo "$APPLE_CERTIFICATES_P12" | base64 --decode > "$RUNNER_TEMP/certificates.p12"
+          security import "$RUNNER_TEMP/certificates.p12" -k "$keychain" -P "$APPLE_CERTIFICATES_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/productbuild
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          rm "$RUNNER_TEMP/certificates.p12"
+          if [ -n "$APPLE_NOTARY_KEY" ]; then
+            echo "$APPLE_NOTARY_KEY" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+            xcrun notarytool store-credentials llm-network-notary --key "$RUNNER_TEMP/notary.p8" \
+              --key-id "$APPLE_NOTARY_KEY_ID" --issuer "$APPLE_NOTARY_ISSUER"
+            rm "$RUNNER_TEMP/notary.p8"
+            echo "APPLE_NOTARY_PROFILE=llm-network-notary" >> "$GITHUB_ENV"
+          fi
+      - name: Choose the version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; else version="$INPUT_VERSION"; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build the package
+        shell: bash
+        run: ./scripts/publish.sh macos "$VERSION" --arch "${{ matrix.arch }}" --output artifacts/release
+      - name: Install, run and uninstall the package
+        if: matrix.arch == 'arm64'
+        shell: bash
+        run: ./scripts/smoke-macos.sh artifacts/release arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: artifacts/release/*
+          if-no-files-found: error
 
   release:
     if: github.ref_type == 'tag'
-    needs: [build, build-unix]
+    needs: [build, build-unix, package-linux, package-macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -92,21 +226,43 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: windows-release
           path: dist
+          merge-multiple: true
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
+          cd dist
+          # Check each platform's own list, then replace them with one list covering every file.
+          for list in SHA256SUMS*.txt; do sha256sum --strict --check "$list"; done
+          rm SHA256SUMS*.txt
+          sha256sum -- * > SHA256SUMS.txt
+
+          label() {
+            case "$1" in
+              *-setup-win-x64.exe) echo "Windows x64 installer" ;;
+              *-portable-win-x64.exe) echo "Windows x64 portable" ;;
+              *_amd64.deb) echo "Linux x64 (.deb)" ;;
+              *_arm64.deb) echo "Linux arm64 (.deb)" ;;
+              *.x86_64.rpm) echo "Linux x64 (.rpm)" ;;
+              *.aarch64.rpm) echo "Linux arm64 (.rpm)" ;;
+              *-linux-x64.tar.gz) echo "Linux x64 (.tar.gz)" ;;
+              *-linux-arm64.tar.gz) echo "Linux arm64 (.tar.gz)" ;;
+              *-macos-arm64.pkg) echo "macOS Apple silicon" ;;
+              *-macos-x64.pkg) echo "macOS Intel" ;;
+            esac
+          }
+          assets=()
+          for file in *; do
+            name=$(label "$file")
+            if [ -n "$name" ]; then assets+=("$file#$name"); else assets+=("$file"); fi
+          done
+
           version="${GITHUB_REF_NAME#v}"
-          installer="AiFortress-$version-setup-win-x64.exe"
-          portable="AiFortress-$version-portable-win-x64.exe"
-          (cd dist && sha256sum --strict --check SHA256SUMS.txt)
           flags=(--verify-tag --generate-notes)
           if [[ "$version" == *-* ]]; then
             flags+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
-            "dist/$installer#Windows x64 installer" "dist/$portable#Windows x64 portable" "dist/SHA256SUMS.txt"
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}" "${assets[@]}"
