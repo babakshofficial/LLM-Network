@@ -19,5 +19,7 @@
     <InternalsVisibleTo Include="AiFortress.Platform.Unix.Tests" />
     <InternalsVisibleTo Include="aifortressd" />
     <InternalsVisibleTo Include="AiFortress.Daemon.Tests" />
+    <InternalsVisibleTo Include="aifortress" />
+    <InternalsVisibleTo Include="AiFortress.Desktop.Tests" />
   </ItemGroup>
 </Project>

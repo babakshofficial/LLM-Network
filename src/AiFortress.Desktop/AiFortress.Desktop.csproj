@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Linux and macOS tray and panel. It runs as the signed-in user and controls the background service. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>aifortress</AssemblyName>
+    <RootNamespace>AiFortress</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <InternalsVisibleTo Include="AiFortress.Desktop.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AiFortress.Core/AiFortress.Core.csproj" />
+    <ProjectReference Include="../AiFortress.Platform.Unix/AiFortress.Platform.Unix.csproj" />
+  </ItemGroup>
+</Project>

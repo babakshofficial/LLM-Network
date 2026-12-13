@@ -11,7 +11,8 @@
     <InternalsVisibleTo Include="AiFortress.Platform.Unix.Tests" />
     <InternalsVisibleTo Include="aifortressd" />
     <InternalsVisibleTo Include="AiFortress.Daemon.Tests" />
-    <InternalsVisibleTo Include="AiFortress.Desktop" />
+    <InternalsVisibleTo Include="aifortress" />
+    <InternalsVisibleTo Include="AiFortress.Desktop.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AiFortress.Core/AiFortress.Core.csproj" />

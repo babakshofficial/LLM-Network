@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace AiFortress;
 
 /// <summary>Talks to the background service. Requests may be sent from any thread.</summary>
-internal sealed class DaemonClient : IAsyncDisposable
+internal sealed class DaemonClient : IDaemonClient
 {
     private readonly Socket _socket;
     private readonly StreamReader _reader;
