@@ -1,6 +1,6 @@
 namespace AiFortress.Platform.Unix.Tests;
 
-public sealed class LinuxTimeZoneServiceTests : IDisposable
+public sealed class UnixTimeZoneServiceTests : IDisposable
 {
     private const string ZoneInfo = "/usr/share/zoneinfo";
     private readonly ScratchRoot _scratch = new();
@@ -15,7 +15,7 @@ public sealed class LinuxTimeZoneServiceTests : IDisposable
     {
         if (!HasZoneInfo)
             return;
-        var service = new LinuxTimeZoneService(_commands, UnixRoot.System, _ => false);
+        var service = new UnixTimeZoneService(_commands, UnixRoot.System, _ => false);
         Assert.Equal(["America/Toronto", "America/Winnipeg", "America/Edmonton", "America/Vancouver", "America/Halifax",
             "America/St_Johns"], service.Offer(AppConfig.Countries["CA"], "CA").Select(option => option.Id));
         Assert.Equal(["Europe/Paris", "Europe/Berlin"], service.Offer(["Romance Standard Time", "Europe/Berlin", "Nowhere/City"], "FR")
@@ -31,7 +31,7 @@ public sealed class LinuxTimeZoneServiceTests : IDisposable
     {
         if (!HasZoneInfo)
             return;
-        Assert.Equal(known, new LinuxTimeZoneService(_commands, UnixRoot.System, _ => false).IsKnown(id));
+        Assert.Equal(known, new UnixTimeZoneService(_commands, UnixRoot.System, _ => false).IsKnown(id));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class LinuxTimeZoneServiceTests : IDisposable
                 current = line["timedatectl set-timezone ".Length..];
             return null;
         });
-        var service = new LinuxTimeZoneService(commands, UnixRoot.System, name => name == "timedatectl", readSystemId: () => current);
+        var service = new UnixTimeZoneService(commands, UnixRoot.System, name => name == "timedatectl", readSystemId: () => current);
 
         await service.SetAsync("Pacific Standard Time");
         Assert.Equal(["timedatectl set-timezone America/Los_Angeles"], commands.Commands);
@@ -58,7 +58,7 @@ public sealed class LinuxTimeZoneServiceTests : IDisposable
     {
         if (!HasZoneInfo)
             return;
-        var service = new LinuxTimeZoneService(_commands, UnixRoot.System, name => name == "timedatectl",
+        var service = new UnixTimeZoneService(_commands, UnixRoot.System, name => name == "timedatectl",
             readSystemId: () => "Europe/Stockholm");
         var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => service.SetAsync("Asia/Tokyo"));
         Assert.Equal("Europe/Stockholm", failure.Message);
@@ -70,7 +70,7 @@ public sealed class LinuxTimeZoneServiceTests : IDisposable
         if (!HasZoneInfo)
             return;
         _scratch.Write("/etc/localtime", "copied zone data");
-        var service = new LinuxTimeZoneService(_commands, _scratch.Root, _ => false);
+        var service = new UnixTimeZoneService(_commands, _scratch.Root, _ => false);
 
         await service.SetAsync("Asia/Tokyo");
 
@@ -83,7 +83,7 @@ public sealed class LinuxTimeZoneServiceTests : IDisposable
     [Fact]
     public async Task UnknownZonesAreRejectedBeforeAnythingChanges()
     {
-        var service = new LinuxTimeZoneService(_commands, _scratch.Root, _ => true);
+        var service = new UnixTimeZoneService(_commands, _scratch.Root, _ => true);
         await Assert.ThrowsAsync<TimeZoneNotFoundException>(() => service.SetAsync("Not A Zone"));
         Assert.Empty(_commands.Commands);
     }
@@ -93,7 +93,7 @@ public sealed class LinuxTimeZoneServiceTests : IDisposable
     {
         if (!OperatingSystem.IsLinux() || !HasZoneInfo)
             return;
-        var id = new LinuxTimeZoneService(new UnixCommandRunner(), UnixRoot.System, UnixCommands.Exists).CurrentId();
+        var id = new UnixTimeZoneService(new UnixCommandRunner(), UnixRoot.System, UnixCommands.Exists).CurrentId();
         Assert.True(TimeZoneInfo.TryConvertIanaIdToWindowsId(id, out _), id);
     }
 }

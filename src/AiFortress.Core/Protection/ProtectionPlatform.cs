@@ -3,12 +3,17 @@ using System.Net;
 namespace AiFortress;
 
 /// <summary>The OS-specific operations behind the protection layers. Each platform project supplies one.</summary>
+/// <param name="BrowserLayerAllowed">
+/// Lets a platform keep the browser layer off unless a setting allows it, as macOS does until its policy mechanism is
+/// verified. Null means the browser layer follows <see cref="AppConfig.BlockBrowserPolicy"/> alone.
+/// </param>
 internal sealed record ProtectionPlatform(
     IFirewallController Firewall,
     IHostsFileController Hosts,
     IBrowserPolicyController Browser,
     IProcessSource Processes,
-    IProcessTerminator Terminator);
+    IProcessTerminator Terminator,
+    Func<AppConfig, bool>? BrowserLayerAllowed = null);
 
 /// <summary>Whether the outbound block rule exists; <see cref="Failure"/> is set when the query itself failed.</summary>
 internal sealed record FirewallQuery(bool Present, Exception? Failure = null);

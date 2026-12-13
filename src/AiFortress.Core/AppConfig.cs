@@ -23,6 +23,12 @@ internal sealed class AppConfig
     public bool BlockBrowserPolicy { get; set; } = true;
     public bool KillProcesses { get; set; } = true;
     public bool FailClosed { get; set; } = false;
+
+    /// <summary>
+    /// macOS only: also write Chrome and Edge policies to Managed Preferences. Off by default until that mechanism is
+    /// verified on each supported macOS version; other platforms ignore it.
+    /// </summary>
+    public bool MacBrowserPolicy { get; set; } = false;
     public List<string> AllowedTimezones { get; set; } = new();
 
     public static IReadOnlyDictionary<string, string[]> Countries { get; } = new Dictionary<string, string[]>

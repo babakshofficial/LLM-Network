@@ -45,7 +45,7 @@ public sealed class EtcHostsFileTests : IDisposable
         var hosts = Hosts();
         hosts.ReplaceLines(["first"]);
         hosts.ReplaceLines(["second"]);
-        Assert.Equal("original\n", File.ReadAllText(_scratch.Path(EtcHostsFile.BackupPath)));
+        Assert.Equal("original\n", File.ReadAllText(_scratch.Path("/var/lib/aifortress/hosts.bak")));
     }
 
     [Fact]

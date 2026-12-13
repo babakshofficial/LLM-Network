@@ -154,6 +154,20 @@ public sealed class ProtectionEnforcerTests
     }
 
     [Fact]
+    public async Task APlatformCanKeepTheBrowserLayerOffUntilASettingAllowsIt()
+    {
+        var gated = new ProtectionEnforcer([Site], _fake.Platform with { BrowserLayerAllowed = config => config.MacBrowserPolicy },
+            (_, _) => Task.FromResult(new[] { Address }));
+        await gated.ReconcileAsync(new AppConfig(), true, (_, _) => { });
+        Assert.Contains("browser.False a.invalid", _fake.Calls);
+        Assert.DoesNotContain("browser.True a.invalid", _fake.Calls);
+
+        _fake.Calls.Clear();
+        await gated.ReconcileAsync(new AppConfig { MacBrowserPolicy = true }, true, (_, _) => { });
+        Assert.Contains("browser.True a.invalid", _fake.Calls);
+    }
+
+    [Fact]
     public void ProfilesWithoutAProcessMatcherNeverMatch()
     {
         var siteOnly = new ProtectionEnforcer([new ServiceProfile("Site only", ["x.invalid"], ["x.invalid"])], _fake.Platform);

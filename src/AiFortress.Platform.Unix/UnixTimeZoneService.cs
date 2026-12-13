@@ -1,17 +1,21 @@
 namespace AiFortress;
 
 /// <summary>
-/// The system time zone on Linux, as IANA IDs. Allowed zones stored as Windows IDs are offered as the IANA zone for
-/// the chosen country (Eastern Standard Time becomes America/Toronto in Canada). Setting a zone uses timedatectl, or
-/// relinks /etc/localtime on systems without systemd.
+/// The system time zone on Linux and macOS, as IANA IDs. Allowed zones stored as Windows IDs are offered as the IANA
+/// zone for the chosen country (Eastern Standard Time becomes America/Toronto in Canada). Setting a zone uses
+/// timedatectl on Linux or systemsetup on macOS, and otherwise relinks /etc/localtime.
 /// </summary>
-internal sealed class LinuxTimeZoneService(
+internal sealed class UnixTimeZoneService(
     ICommandRunner commands,
     UnixRoot root,
     Func<string, bool> hasCommand,
     string zoneInfoDirectory = "/usr/share/zoneinfo",
-    Func<string>? readSystemId = null) : ITimeZoneService
+    Func<string>? readSystemId = null,
+    bool macOS = false) : ITimeZoneService
 {
+    // /usr/share/zoneinfo on macOS is a link to this; /etc/localtime points here directly.
+    private const string MacZoneDatabase = "/var/db/timezone/zoneinfo";
+
     public string CurrentId() => readSystemId?.Invoke() ?? ReadSystemId();
 
     public IReadOnlyList<TimeZoneOption> Offer(IEnumerable<string> allowed, string countryCode) => allowed
@@ -30,7 +34,11 @@ internal sealed class LinuxTimeZoneService(
         if (iana is null || !HasZoneData(iana))
             throw new TimeZoneNotFoundException(id);
 
-        if (root.IsSystem && hasCommand("timedatectl"))
+        if (root.IsSystem && macOS && hasCommand("systemsetup"))
+        {
+            UnixCommands.EnsureSuccess(await commands.RunAsync("systemsetup", ["-settimezone", iana]));
+        }
+        else if (root.IsSystem && !macOS && hasCommand("timedatectl"))
         {
             UnixCommands.EnsureSuccess(await commands.RunAsync("timedatectl", ["set-timezone", iana]));
         }
@@ -39,9 +47,10 @@ internal sealed class LinuxTimeZoneService(
             var localtime = root.Map("/etc/localtime");
             Directory.CreateDirectory(Path.GetDirectoryName(localtime)!);
             var link = localtime + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            File.CreateSymbolicLink(link, Path.Combine(zoneInfoDirectory, iana));
+            File.CreateSymbolicLink(link, Path.Combine(macOS ? MacZoneDatabase : zoneInfoDirectory, iana));
             File.Move(link, localtime, overwrite: true);
-            File.WriteAllText(root.Map("/etc/timezone"), iana + "\n");
+            if (!macOS)
+                File.WriteAllText(root.Map("/etc/timezone"), iana + "\n");
         }
 
         var actual = CurrentId();
@@ -63,7 +72,15 @@ internal sealed class LinuxTimeZoneService(
             return id;
 
         // .NET reports "localtime" when /etc/localtime is a copy rather than a link into the zone database.
-        if (root.IsSystem && hasCommand("timedatectl"))
+        if (macOS && hasCommand("systemsetup"))
+        {
+            // Prints "Time Zone: Europe/Berlin".
+            var result = commands.RunAsync("systemsetup", ["-gettimezone"]).GetAwaiter().GetResult();
+            var reported = result.Output.Split(':', 2) is [_, var value] ? value.Trim() : "";
+            if (result.ExitCode == 0 && IsIana(reported))
+                return reported;
+        }
+        if (!macOS && hasCommand("timedatectl"))
         {
             var result = commands.RunAsync("timedatectl", ["show", "--property=Timezone", "--value"]).GetAwaiter().GetResult();
             if (result.ExitCode == 0 && result.Output.Trim() is { } reported && IsIana(reported))
