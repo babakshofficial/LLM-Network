@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OS-independent checks, settings, localization and service profiles shared by every AiFortress app. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AiFortress.Core</AssemblyName>
+    <RootNamespace>AiFortress</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Keep the resource names the localization loader has always used. -->
+    <EmbeddedResource Include="Localization/*.json" LogicalName="AiFortress.Localization.%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="AiFortress" />
+    <InternalsVisibleTo Include="AiFortress.Tests" />
+    <InternalsVisibleTo Include="AiFortress.Core.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/AiFortress.ico</ApplicationIcon>
+    <AssemblyName>AiFortress</AssemblyName>
+    <RootNamespace>AiFortress</RootNamespace>
+    <Product>AiFortress</Product>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <InternalsVisibleTo Include="AiFortress.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AiFortress.Core/AiFortress.Core.csproj" />
+  </ItemGroup>
+</Project>
