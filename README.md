@@ -59,7 +59,7 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 
 | Directory | Contents |
 | --- | --- |
-| `src/LlmNetwork.Core/` | OS-independent checks, settings and localization loader |
+| `src/LlmNetwork.Core/` | OS-independent check loop, settings, activity log and localization loader |
 | `src/LlmNetwork.Core/Services/` | Profiles for supported AI services and websites |
 | `src/LlmNetwork.Core/Localization/` | Embedded language catalogs |
 | `src/LlmNetwork.Core/Protection/` | Protection layer ordering and the interfaces each platform implements |

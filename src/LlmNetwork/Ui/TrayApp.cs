@@ -4,43 +4,30 @@ namespace LlmNetwork;
 
 internal sealed class TrayApp : ApplicationContext
 {
-    private readonly ConfigStore _store;
-    private readonly Checker _checker;
-    private readonly Func<AppConfig, bool, Action<string, object[]>, Task<bool>> _enforce;
+    private readonly ProtectionEngine _engine;
     private readonly string[] _serviceNames;
     private readonly NotifyIcon _tray;
     private readonly ContextMenuStrip _menu = new();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 150 };
-    private readonly List<ActivityEntry> _activity = [];
-    private readonly CancellationTokenSource _stop = new();
 
-    private AppConfig _config;
     private MainForm? _form;
-    private CheckResult? _last;
-    private Task? _check;
-    private bool _queued;
-    private bool _exiting;
-    private bool _enforcementOk = true;
-    private bool _checkFailed;
     private Icon? _icon;
     private Color _iconColor;
     private ToolStripMenuItem? _checkItem;
 
-    private Localization Language => Localization.ForLanguage(_config.Language);
+    private AppConfig Config => _engine.Config;
+    private Localization Language => Localization.ForLanguage(Config.Language);
 
     internal TrayApp(ConfigStore store, Checker checker,
         Func<AppConfig, bool, Action<string, object[]>, Task<bool>> enforce,
         IReadOnlyList<ServiceProfile> profiles)
     {
-        _store = store;
-        _checker = checker;
-        _enforce = enforce;
+        _engine = new ProtectionEngine(store, checker, enforce, WindowsTimeZone.SetAsync);
         _serviceNames = profiles.Select(profile => profile.Name).ToArray();
-        _config = store.Load(out var loadError);
         _tray = new NotifyIcon { Text = "LLM-Network", ContextMenuStrip = _menu };
         _tray.MouseClick += (_, e) =>
         {
-            if (e.Button != MouseButtons.Left || _exiting)
+            if (e.Button != MouseButtons.Left || _engine.IsExiting)
                 return;
             if (_form?.Visible == true)
                 _form.Hide();
@@ -57,9 +44,9 @@ internal sealed class TrayApp : ApplicationContext
             _ = CheckNowAsync();
         };
         _timer.Start();
-        Log("Started");
-        if (loadError is not null)
-            Log("SettingsLoadError", loadError);
+        _engine.ActivityChanged += () => _form?.RefreshActivity(_engine.Activity);
+        _engine.StatusChanged += RefreshPresentation;
+        _engine.SettingsChanged += OnSettingsChanged;
     }
 
     private void RebuildMenu()
@@ -76,18 +63,18 @@ internal sealed class TrayApp : ApplicationContext
         {
             Open();
             _ = CheckNowAsync();
-        }) { Enabled = _check is null };
+        }) { Enabled = !_engine.IsChecking };
         _menu.Items.Add(_checkItem);
         _menu.Items.Add(new ToolStripSeparator());
         var toggle = new ToolStripMenuItem(language["Protection"])
         {
-            Checked = _config.ProtectionEnabled
+            Checked = Config.ProtectionEnabled
         };
         toggle.Click += (_, _) =>
         {
-            var next = _config.Snapshot();
+            var next = Config.Snapshot();
             next.ProtectionEnabled = !next.ProtectionEnabled;
-            if (!SaveSettings(next))
+            if (!_engine.SaveSettings(next))
                 Open();
         };
         _menu.Items.Add(toggle);
@@ -97,164 +84,50 @@ internal sealed class TrayApp : ApplicationContext
 
     internal void ShowFromLauncher()
     {
-        if (!_exiting)
+        if (!_engine.IsExiting)
             Open(Screen.PrimaryScreen);
     }
 
     internal MainForm Open(Screen? screen = null)
     {
-        _form ??= new MainForm(_config, CheckNowAsync, SaveSettings, ApplyTimeZoneAsync, _serviceNames);
+        _form ??= new MainForm(Config, CheckNowAsync, _engine.SaveSettings, _engine.ApplyTimeZoneAsync, _serviceNames);
         RefreshPresentation();
-        _form.RefreshActivity(_activity);
+        _form.RefreshActivity(_engine.Activity);
         _form.ShowFlyout(screen ?? Screen.FromPoint(Cursor.Position));
         return _form;
     }
 
-    private void Log(string key, params object[] arguments)
+    private void OnSettingsChanged(AppConfig previous, AppConfig next)
     {
-        _activity.Add(new ActivityEntry(DateTimeOffset.Now, key, arguments));
-        if (_activity.Count > 60)
-            _activity.RemoveAt(0);
-        _form?.RefreshActivity(_activity);
-    }
-
-    private bool SaveSettings(AppConfig next)
-    {
-        if (_exiting)
-            return false;
-
-        try
-        {
-            _store.Save(next);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log("SettingsSaveError", ex.Message);
-            return false;
-        }
-
-        bool updateMenu = next.Language != _config.Language || next.ProtectionEnabled != _config.ProtectionEnabled;
-        bool recheck = next.CountryCode != _config.CountryCode || next.ProtectionEnabled != _config.ProtectionEnabled ||
-            next.BlockFirewall != _config.BlockFirewall || next.BlockHosts != _config.BlockHosts ||
-            next.BlockBrowserPolicy != _config.BlockBrowserPolicy || next.KillProcesses != _config.KillProcesses ||
-            next.FailClosed != _config.FailClosed ||
-            !next.AllowedTimezones.SequenceEqual(_config.AllowedTimezones, StringComparer.OrdinalIgnoreCase);
-        _config = next;
         UpdateInterval();
         _form?.UpdateSettings(next);
-        if (updateMenu)
+        if (next.Language != previous.Language || next.ProtectionEnabled != previous.ProtectionEnabled)
             RebuildMenu();
         RefreshPresentation();
-        if (recheck)
-        {
-            _queued = _check is not null;
-            _ = CheckNowAsync();
-        }
-        return true;
     }
 
-    private void UpdateInterval() => _timer.Interval = _config.CheckIntervalSeconds * 1000;
+    private void UpdateInterval() => _timer.Interval = Config.CheckIntervalSeconds * 1000;
 
-    internal Task CheckNowAsync()
-    {
-        if (_exiting)
-            return Task.CompletedTask;
-
-        if (_check is not null)
-            return _check;
-
-        _check = RunChecksAsync();
-        RefreshPresentation();
-        return _check;
-    }
-
-    private async Task RunChecksAsync()
-    {
-        // Give the UI a chance to paint before the first check.
-        await Task.Yield();
-        try
-        {
-            do
-            {
-                _queued = false;
-                var config = _config;
-                var result = await _checker.RunAsync(config, _stop.Token);
-                if (_queued || _exiting)
-                    continue;
-
-                var entries = new List<(string Key, object[] Arguments)>();
-                var block = result.ShouldBlock(config);
-                var enforcementOk = await Task.Run(() => _enforce(config, block,
-                    (key, args) => entries.Add((key, args))));
-                foreach (var entry in entries)
-                    Log(entry.Key, entry.Arguments);
-
-                if (_exiting)
-                    break;
-
-                _last = result;
-                _enforcementOk = enforcementOk;
-                _checkFailed = false;
-                if (result.IpState == CheckState.Unknown)
-                    Log("NetworkUnknown");
-                else
-                    Log("CheckCompleted", result.Country, result.TimeZone);
-            } while (_queued && !_exiting);
-        }
-        catch (OperationCanceledException) when (_exiting) { }
-        catch (Exception ex)
-        {
-            _checkFailed = true;
-            Log("CheckError", ex.Message);
-        }
-        finally
-        {
-            _check = null;
-            RefreshPresentation();
-        }
-    }
-
-    private async Task<bool> ApplyTimeZoneAsync(string id)
-    {
-        try
-        {
-            await WindowsTimeZone.SetAsync(id);
-            Log("TimeZoneChanged", id);
-            if (_check is not null)
-                _queued = true;
-            await CheckNowAsync();
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Log("TimeZoneError", ex.Message);
-            return false;
-        }
-    }
+    internal Task CheckNowAsync() => _engine.CheckNowAsync();
 
     private void RefreshPresentation()
     {
-        var checking = _check is not null;
+        var checking = _engine.IsChecking;
         if (_checkItem is not null)
-            _checkItem.Enabled = !checking && !_exiting;
+            _checkItem.Enabled = !checking && !_engine.IsExiting;
 
-        var key = "Waiting";
-        var color = Theme.Muted;
-        if (!_config.ProtectionEnabled)
-            key = "Disabled";
-        else if (_checkFailed || !_enforcementOk)
-            (key, color) = ("NeedsAttention", Theme.Amber);
-        else if (_last?.ShouldBlock(_config) == true)
-            (key, color) = ("Mismatch", Theme.Red);
-        else if (_last?.IpState == CheckState.Ok && _last.TimeZoneState == CheckState.Ok)
-            (key, color) = ("Matching", Theme.Green);
-        else if (_last is not null)
-            (key, color) = ("Unverified", Theme.Amber);
-
+        var status = _engine.Status;
+        var color = status.Tone switch
+        {
+            StatusTone.Green => Theme.Green,
+            StatusTone.Amber => Theme.Amber,
+            StatusTone.Red => Theme.Red,
+            _ => Theme.Muted
+        };
         SetIcon(color);
-        var tip = $"LLM-Network · {Language[key]}";
+        var tip = $"LLM-Network · {Language[status.Key]}";
         _tray.Text = tip[..Math.Min(tip.Length, 63)];
-        _form?.RefreshStatus(_last, key, color, checking);
+        _form?.RefreshStatus(_engine.Last, status.Key, color, checking);
     }
 
     private void SetIcon(Color color)
@@ -270,24 +143,13 @@ internal sealed class TrayApp : ApplicationContext
 
     private async Task ExitAsync()
     {
-        if (_exiting)
+        if (_engine.IsExiting)
             return;
-        _exiting = true;
         _timer.Stop();
-        _stop.Cancel();
-        if (_check is not null)
-            await _check;
-
         try
         {
-            var entries = new List<(string Key, object[] Arguments)>();
-            var clean = await Task.Run(() => _enforce(_config, false, (key, args) => entries.Add((key, args))));
-            if (!clean)
-            {
-                foreach (var entry in entries)
-                    Log(entry.Key, entry.Arguments);
+            if (!await _engine.ShutdownAsync())
                 MessageBox.Show(Language["CleanupError"], "LLM-Network", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
         }
         finally
         {
@@ -300,7 +162,7 @@ internal sealed class TrayApp : ApplicationContext
         if (disposing)
         {
             _timer.Dispose();
-            _stop.Dispose();
+            _engine.Dispose();
             _tray.Dispose();
             _icon?.Dispose();
             _menu.Dispose();
