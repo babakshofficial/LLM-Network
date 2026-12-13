@@ -27,6 +27,8 @@ jobs:
           dotnet run --project tests/AiFortress.Tests -c Release --no-build
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet test tests/AiFortress.Core.Tests -c Release --no-build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test tests/AiFortress.Platform.Windows.Tests -c Release --no-build
       - name: Package the tagged version
         if: github.ref_type == 'tag'
         shell: pwsh
@@ -45,7 +47,7 @@ jobs:
           if-no-files-found: error
 
   build-unix:
-    # Linux and macOS compile the whole solution (the Windows app cross-compiles) and run the shared Core tests.
+    # Linux and macOS compile the whole solution (the Windows app cross-compiles) and run the shared Core tests and the fake-backed Windows adapter tests.
     strategy:
       fail-fast: false
       matrix:
@@ -63,6 +65,7 @@ jobs:
         run: |
           dotnet build AiFortress.sln -c Release
           dotnet test tests/AiFortress.Core.Tests -c Release --no-build
+          dotnet test tests/AiFortress.Platform.Windows.Tests -c Release --no-build
 
   release:
     if: github.ref_type == 'tag'
