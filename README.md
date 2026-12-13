@@ -50,6 +50,7 @@ dotnet build LlmNetwork.sln -c Release
 dotnet run --project tests/LlmNetwork.Tests -c Release --no-build
 dotnet test tests/LlmNetwork.Core.Tests -c Release --no-build
 dotnet test tests/LlmNetwork.Platform.Windows.Tests -c Release --no-build
+dotnet test tests/LlmNetwork.Platform.Unix.Tests -c Release --no-build   # Linux and macOS only
 ./scripts/publish.ps1 -Version 1.1.0
 ```
 
@@ -64,10 +65,12 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 | `src/LlmNetwork.Core/Localization/` | Embedded language catalogs |
 | `src/LlmNetwork.Core/Protection/` | Protection layer ordering and the interfaces each platform implements |
 | `src/LlmNetwork.Platform.Windows/` | Windows protection and time zone integration |
+| `src/LlmNetwork.Platform.Unix/` | Linux protection (nftables or iptables, /etc/hosts, Chromium policies, /proc, timedatectl) |
 | `src/LlmNetwork/Ui/` | Windows Forms and tray controls |
 | `tests/LlmNetwork.Tests/` | Windows regression checks |
 | `tests/LlmNetwork.Core.Tests/` | Cross-platform tests for the shared core |
 | `tests/LlmNetwork.Platform.Windows.Tests/` | netsh, hosts and registry policy behavior checked against fakes |
+| `tests/LlmNetwork.Platform.Unix.Tests/` | Linux adapters checked against a scratch root and recorded commands |
 | `scripts/`, `packaging/` | Release packaging and installation |
 
 ### Add a language

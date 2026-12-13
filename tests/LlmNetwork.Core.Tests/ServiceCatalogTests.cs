@@ -11,6 +11,14 @@ public sealed class ServiceCatalogTests
     [InlineData("node.exe", "node server.js", false)]
     [InlineData("pwsh.exe", @"cd C:\packages\@anthropic-ai\claude-code", false)]
     [InlineData("LLM-Network.exe", "", false)]
+    [InlineData("claude", "claude --continue", true)]
+    [InlineData("Claude", "", false)]
+    [InlineData("claude-monitor", "", false)]
+    [InlineData("node", "node /usr/lib/node_modules/@anthropic-ai/claude-code/cli.js", true)]
+    [InlineData("bun", "bun /home/u/.bun/install/global/node_modules/@anthropic-ai/claude-code/cli.js", true)]
+    [InlineData("node", "node server.js --name @anthropic-ai/claude-code", false)]
+    [InlineData("bash", "bash -c cd /usr/lib/node_modules/@anthropic-ai/claude-code/", false)]
+    [InlineData("llm-networkd", "", false)]
     public void ClaudeProcessMatchingIsScoped(string name, string commandLine, bool expected) =>
         Assert.Equal(expected, ServiceCatalog.Claude.MatchesProcess!(name, commandLine));
 

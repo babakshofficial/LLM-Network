@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Linux and macOS implementations of the protection layers. Linux/ holds the Linux-only adapters. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LlmNetwork.Platform.Unix</AssemblyName>
+    <RootNamespace>LlmNetwork</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LlmNetwork.Platform.Unix.Tests" />
+    <InternalsVisibleTo Include="LlmNetwork.Daemon" />
+    <InternalsVisibleTo Include="LlmNetwork.Desktop" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LlmNetwork.Core/LlmNetwork.Core.csproj" />
+  </ItemGroup>
+</Project>

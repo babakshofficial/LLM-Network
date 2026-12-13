@@ -52,9 +52,14 @@ internal interface IProcessTerminator
     bool TryTerminate(int pid);
 }
 
-internal sealed record CommandResult(int ExitCode, string Message);
+/// <summary>
+/// <see cref="Message"/> is standard error, or standard output when there was none, or a fallback naming the tool.
+/// <see cref="Output"/> is the raw standard output where the runner captures it.
+/// </summary>
+internal sealed record CommandResult(int ExitCode, string Message, string Output = "");
 
 internal interface ICommandRunner
 {
-    Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments);
+    /// <param name="input">Text written to the command's standard input, if any.</param>
+    Task<CommandResult> RunAsync(string executable, IReadOnlyList<string> arguments, string? input = null);
 }
