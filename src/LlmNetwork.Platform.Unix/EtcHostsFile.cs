@@ -6,10 +6,22 @@ namespace LlmNetwork;
 /// /etc/hosts on Linux and macOS. Writes go to the file the path finally points at (on macOS /etc is a link to
 /// /private/etc), replace it atomically with the same permissions, and keep a copy of the original first.
 /// </summary>
-internal sealed class EtcHostsFile(ICommandRunner commands, UnixRoot root, Func<string, bool> hasCommand) : IHostsFileController
+/// <param name="stateDirectory">Where the backup of the original goes.</param>
+/// <param name="flushCommands">Resolver caches to clear after a change; each runs only when its tool is installed.</param>
+internal sealed class EtcHostsFile(ICommandRunner commands, UnixRoot root, Func<string, bool> hasCommand,
+    string? stateDirectory = null, IReadOnlyList<string[]>? flushCommands = null) : IHostsFileController
 {
     internal const string HostsPath = "/etc/hosts";
-    internal const string BackupPath = "/var/lib/llm-network/hosts.bak";
+    internal const string BackupFileName = "hosts.bak";
+
+    /// <summary>systemd-resolved and nscd, either of which may be present.</summary>
+    internal static readonly string[][] LinuxFlush = [["resolvectl", "flush-caches"], ["nscd", "-i", "hosts"]];
+
+    /// <summary>The directory service cache and mDNSResponder, which answers lookups on macOS.</summary>
+    internal static readonly string[][] MacFlush = [["dscacheutil", "-flushcache"], ["killall", "-HUP", "mDNSResponder"]];
+
+    private readonly string _backupPath = Path.Combine(stateDirectory ?? UnixLayout.Linux.StateDirectory, BackupFileName);
+    private readonly IReadOnlyList<string[]> _flushCommands = flushCommands ?? LinuxFlush;
 
     private bool _backedUp;
     private string? _relabel;
@@ -21,7 +33,7 @@ internal sealed class EtcHostsFile(ICommandRunner commands, UnixRoot root, Func<
         var target = ResolveTarget(root.Map(HostsPath));
         if (!_backedUp)
         {
-            var backup = root.Map(BackupPath);
+            var backup = root.Map(_backupPath);
             Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
             File.Copy(target, backup, overwrite: true);
             _backedUp = true;
@@ -54,8 +66,8 @@ internal sealed class EtcHostsFile(ICommandRunner commands, UnixRoot root, Func<
     }
 
     /// <summary>
-    /// Clears resolver caches that would otherwise keep serving old answers. Neither cache is always present, so
-    /// their absence or failure is not an error; a failed SELinux relabel is.
+    /// Clears resolver caches that would otherwise keep serving old answers. A cache is not always present or
+    /// running, so its absence or failure is not an error; a failed SELinux relabel is.
     /// </summary>
     public async Task FlushDnsAsync()
     {
@@ -64,10 +76,9 @@ internal sealed class EtcHostsFile(ICommandRunner commands, UnixRoot root, Func<
             UnixCommands.EnsureSuccess(await commands.RunAsync("restorecon", [path]));
             _relabel = null;
         }
-        if (hasCommand("resolvectl"))
-            await commands.RunAsync("resolvectl", ["flush-caches"]);
-        if (hasCommand("nscd"))
-            await commands.RunAsync("nscd", ["-i", "hosts"]);
+        foreach (var command in _flushCommands)
+            if (hasCommand(command[0]))
+                await commands.RunAsync(command[0], command[1..]);
     }
 
     private static string ResolveTarget(string path) =>

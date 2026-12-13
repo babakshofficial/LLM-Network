@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The protection service, run as root by launchd. The installer copies this file to /Library/LaunchDaemons and the
+  service binary to the path below. On unload launchd sends SIGTERM, which lifts every protection layer before exit.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.llm-network.daemon</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Library/Application Support/LLM-Network/llm-networkd</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ExitTimeOut</key>
+	<integer>45</integer>
+	<key>StandardOutPath</key>
+	<string>/Library/Logs/LLM-Network/llm-networkd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Library/Logs/LLM-Network/llm-networkd.log</string>
+</dict>
+</plist>

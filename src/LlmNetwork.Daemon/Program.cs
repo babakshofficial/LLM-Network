@@ -12,7 +12,8 @@ internal sealed record DaemonOptions(bool RemoveProtection, bool DryRun, string?
           --remove-protection  Lift every protection layer and exit (0 removed, 1 failed, 2 service running).
           --dry-run            Record system commands instead of running them and edit files under --root.
           --root DIR           Directory standing in for / in a dry run (default: a new temporary directory).
-          --socket PATH        Control socket (default: /run/llm-network/ctl.sock, or under --root in a dry run).
+          --socket PATH        Control socket (default: /run/llm-network/ctl.sock on Linux, /var/run/llm-network/ctl.sock
+                               on macOS, under --root in a dry run).
         """;
 
     /// <summary>Null when the arguments are not valid.</summary>
@@ -36,19 +37,12 @@ internal sealed record DaemonOptions(bool RemoveProtection, bool DryRun, string?
 
 internal static class Program
 {
-    private const string ConfigPath = "/etc/llm-network/config.json";
-
     private static async Task<int> Main(string[] args)
     {
         if (DaemonOptions.Parse(args) is not { } options)
         {
             Console.Error.WriteLine(DaemonOptions.Usage);
             return 64;
-        }
-        if (!OperatingSystem.IsLinux())
-        {
-            Console.Error.WriteLine("This service currently supports Linux only.");
-            return 1;
         }
         if (!options.DryRun && Environment.UserName != "root")
         {
@@ -59,7 +53,9 @@ internal static class Program
         var root = options.DryRun
             ? new UnixRoot(options.Root ?? Directory.CreateTempSubdirectory("llm-networkd-").FullName)
             : UnixRoot.System;
-        var socketPath = options.Socket ?? (options.DryRun ? root.Map("/run/llm-network/ctl.sock") : DaemonProtocol.DefaultSocketPath);
+        var macOS = OperatingSystem.IsMacOS();
+        var layout = macOS ? UnixLayout.MacOS : UnixLayout.Linux;
+        var socketPath = options.Socket ?? root.Map(layout.SocketPath);
         ICommandRunner commands;
         IProcessTerminator terminator;
         if (options.DryRun)
@@ -80,7 +76,7 @@ internal static class Program
         }
 
         var profiles = ServiceCatalog.Supported;
-        var (platform, timeZone) = LinuxProtection.Create(root, commands, terminator);
+        var (platform, timeZone, _) = UnixProtection.Create(macOS, root, commands, terminator);
         var enforcer = new ProtectionEnforcer(profiles, platform);
 
         if (options.RemoveProtection)
@@ -93,7 +89,7 @@ internal static class Program
         }
 
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
-        var store = new ConfigStore(root.Map(ConfigPath));
+        var store = new ConfigStore(root.Map(layout.ConfigPath));
         using var host = new DaemonHost(store, new Checker(http, timeZone.CurrentId), enforcer, timeZone, profiles, Console.WriteLine);
         var policy = new AdministratorPolicy(new UnixCommandRunner());
         await using var server = new DaemonServer(host, socketPath, policy.CanModifyAsync);

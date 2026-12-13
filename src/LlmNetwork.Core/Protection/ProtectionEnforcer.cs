@@ -36,7 +36,8 @@ internal sealed class ProtectionEnforcer
     {
         var firewall = block && config.BlockFirewall && _networkDomains.Length > 0;
         var hosts = block && config.BlockHosts && _networkDomains.Length > 0;
-        var browser = block && config.BlockBrowserPolicy && _browserDomains.Length > 0;
+        var browser = block && config.BlockBrowserPolicy && _browserDomains.Length > 0 &&
+            (_platform.BrowserLayerAllowed?.Invoke(config) ?? true);
 
         // Remove a disabled hosts layer before resolving addresses for the firewall.
         if (!hosts)

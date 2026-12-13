@@ -66,15 +66,15 @@ The GitHub workflow builds and tests pushes and pull requests. Push a version ta
 | `src/LlmNetwork.Core/Localization/` | Embedded language catalogs |
 | `src/LlmNetwork.Core/Protection/` | Protection layer ordering and the interfaces each platform implements |
 | `src/LlmNetwork.Platform.Windows/` | Windows protection and time zone integration |
-| `src/LlmNetwork.Platform.Unix/` | Linux protection (nftables or iptables, /etc/hosts, Chromium policies, /proc, timedatectl) |
-| `src/LlmNetwork.Daemon/` | `llm-networkd`, the Linux background service that runs checks as root and serves trays over a local socket |
+| `src/LlmNetwork.Platform.Unix/` | Linux protection (nftables or iptables, /etc/hosts, Chromium policies, /proc, timedatectl) and, under `MacOS/`, macOS protection (pf anchor, Managed Preferences, ps, systemsetup) |
+| `src/LlmNetwork.Daemon/` | `llm-networkd`, the Linux and macOS background service that runs checks as root and serves trays over a local socket |
 | `src/LlmNetwork/Ui/` | Windows Forms and tray controls |
 | `tests/LlmNetwork.Tests/` | Windows regression checks |
 | `tests/LlmNetwork.Core.Tests/` | Cross-platform tests for the shared core |
 | `tests/LlmNetwork.Platform.Windows.Tests/` | netsh, hosts and registry policy behavior checked against fakes |
-| `tests/LlmNetwork.Platform.Unix.Tests/` | Linux adapters checked against a scratch root and recorded commands |
+| `tests/LlmNetwork.Platform.Unix.Tests/` | Linux and macOS adapters checked against a scratch root and recorded commands |
 | `tests/LlmNetwork.Daemon.Tests/` | The background service end to end over its socket, including administrator checks |
-| `scripts/`, `packaging/` | Release packaging and installation; `packaging/linux/` holds the systemd unit |
+| `scripts/`, `packaging/` | Release packaging and installation; `packaging/linux/` holds the systemd unit, `packaging/macos/` the launchd job |
 
 ### Add a language
 

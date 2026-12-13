@@ -117,7 +117,7 @@ public sealed class DryRunRootTests : IDisposable
 
         Assert.Equal(File.ReadAllText("/etc/hosts"), File.ReadAllText(root.Map("/etc/hosts")));
         Assert.Equal(zone, new FileInfo(root.Map("/etc/localtime")).LinkTarget);
-        var service = new LinuxTimeZoneService(new DryRunCommandRunner(), root, _ => false);
+        var service = new UnixTimeZoneService(new DryRunCommandRunner(), root, _ => false);
         Assert.True(TimeZoneInfo.TryConvertIanaIdToWindowsId(service.CurrentId(), out _), service.CurrentId());
     }
 }

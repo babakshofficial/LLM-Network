@@ -16,6 +16,6 @@ internal static class LinuxProtection
             : new MissingFirewall();
         var platform = new ProtectionPlatform(firewall, new EtcHostsFile(commands, root, hasCommand),
             new ChromiumPolicyFiles(root), new ProcFsProcessSource(UnixRoot.System), terminator);
-        return (platform, new LinuxTimeZoneService(commands, root, hasCommand));
+        return (platform, new UnixTimeZoneService(commands, root, hasCommand));
     }
 }
