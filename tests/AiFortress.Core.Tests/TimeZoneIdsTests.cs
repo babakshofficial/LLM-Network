@@ -1,0 +1,56 @@
+namespace AiFortress.Core.Tests;
+
+public sealed class TimeZoneIdsTests
+{
+    public static TheoryData<string, string> CountryDefaults()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var (country, zones) in AppConfig.Countries)
+            foreach (var zone in zones)
+                data.Add(country, zone);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(CountryDefaults))]
+    public void EveryDefaultZoneHasAnIanaEquivalentThatMatchesIt(string country, string windowsId)
+    {
+        var iana = TimeZoneIds.ToIana(windowsId, country);
+        Assert.NotNull(iana);
+        Assert.Contains('/', iana);
+        Assert.Equal(windowsId, TimeZoneIds.Canonical(iana));
+        Assert.True(TimeZoneIds.Matches(iana, AppConfig.Countries[country]));
+    }
+
+    [Theory]
+    [InlineData("Eastern Standard Time", "CA", "America/Toronto")]
+    [InlineData("Eastern Standard Time", "US", "America/New_York")]
+    [InlineData("W. Europe Standard Time", "NL", "Europe/Amsterdam")]
+    [InlineData("America/Toronto", "US", "America/Toronto")]
+    [InlineData("Not A Zone", "US", null)]
+    public void ToIanaPrefersTheCountrysOwnZone(string id, string country, string? expected) =>
+        Assert.Equal(expected, TimeZoneIds.ToIana(id, country));
+
+    [Theory]
+    [InlineData("America/Los_Angeles", "Pacific Standard Time")]
+    [InlineData("Europe/London", "GMT Standard Time")]
+    [InlineData("Etc/UTC", "UTC")]
+    [InlineData("UTC", "UTC")]
+    [InlineData("Pacific Standard Time", "Pacific Standard Time")]
+    [InlineData("  Tokyo Standard Time ", "Tokyo Standard Time")]
+    [InlineData("localtime", "localtime")]
+    public void CanonicalReducesIanaIdsToWindowsIds(string id, string expected) =>
+        Assert.Equal(expected, TimeZoneIds.Canonical(id));
+
+    [Theory]
+    [InlineData("Pacific Standard Time", "Pacific Standard Time", true)]
+    [InlineData("pacific standard time", "Pacific Standard Time", true)]
+    [InlineData("America/Vancouver", "Pacific Standard Time", true)]
+    [InlineData("Pacific Standard Time", "America/Los_Angeles", true)]
+    [InlineData("Europe/Berlin", "Europe/Amsterdam", true)]
+    [InlineData("America/Chicago", "Eastern Standard Time", false)]
+    [InlineData("Europe/London", "Europe/Paris", false)]
+    [InlineData("localtime", "Pacific Standard Time", false)]
+    public void MatchesComparesTheClockSettingRatherThanTheSpelling(string current, string allowed, bool expected) =>
+        Assert.Equal(expected, TimeZoneIds.Matches(current, [allowed]));
+}
