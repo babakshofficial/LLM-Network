@@ -9,7 +9,14 @@ namespace LlmNetwork.Desktop.Tests;
 
 public static class HeadlessApp
 {
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+    /// <summary>Set to a directory to save screenshots of the panel there, rendered with Skia instead of the test drawing stub.</summary>
+    public const string PreviewVariable = "LLM_NETWORK_PREVIEW_DIRECTORY";
+
+    public static string? PreviewDirectory => Environment.GetEnvironmentVariable(PreviewVariable) is { Length: > 0 } directory ? directory : null;
+
+    public static AppBuilder BuildAvaloniaApp() => PreviewDirectory is null
+        ? AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions())
+        : AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
 /// <summary>The real panel window, rendered headless, driven against the in-memory service.</summary>
@@ -96,6 +103,45 @@ public sealed class PanelWindowTests
         Assert.Single(window.GetLogicalDescendants().OfType<ToggleSwitch>(), toggle => toggle.Name == "MacBrowserPolicy");
         return Task.CompletedTask;
     }, CancellationToken.None);
+
+    [Fact]
+    public Task SavesPreviewsWhenAsked() => Session.Dispatch(() =>
+    {
+        if (HeadlessApp.PreviewDirectory is not { } directory)
+            return Task.CompletedTask;
+        Directory.CreateDirectory(directory);
+        foreach (var language in new[] { "en", "fa" })
+        {
+            // Sample data only: a documentation IP address and the default US rules.
+            var config = new AppConfig { Language = language };
+            config.Normalize();
+            var last = new CheckResult(CheckState.Ok, CheckState.Ok, "203.0.113.24", "US", "America/New_York");
+            var activity = new[]
+            {
+                new ActivityRecord(new DateTimeOffset(2026, 12, 14, 9, 30, 0, TimeSpan.Zero), "Started", []),
+                new ActivityRecord(new DateTimeOffset(2026, 12, 14, 9, 30, 1, TimeSpan.Zero), "CheckCompleted", ["US", "America/New_York"]),
+            };
+            var zones = AppConfig.Countries["US"].Select(id => TimeZoneIds.ToIana(id, "US") ?? id).Distinct()
+                .Select(id => new TimeZoneOption(id, id)).ToArray();
+            var service = new FakeService
+            {
+                State = new DaemonState(true, false, true, "Matching", StatusTone.Green, config, last, activity, zones, ["Claude"]),
+            };
+            var (window, _) = Open(service);
+            Save(window, Path.Combine(directory, $"{language}-overview.png"));
+            Find<Button>(window, "LocationTab").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Save(window, Path.Combine(directory, $"{language}-location.png"));
+            window.Close();
+        }
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    private static void Save(Window window, string path)
+    {
+        using var frame = window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        frame.Save(path);
+    }
 
     [Fact]
     public Task TheTrayIconRendersInEveryTone() => Session.Dispatch(() =>

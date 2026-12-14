@@ -95,8 +95,6 @@
     "UnknownZoneIds@unix": "Enter at least one valid time zone ID.",
     "TimeZoneChanged@unix": "Time zone set to {0}.",
     "TimeZoneError@unix": "Could not change the time zone. {0}",
-    "CleanupError@unix": "Some protection rules could not be removed. Run \"sudo llm-networkd --remove-protection\" to retry.",
-    "Open@unix": "Open LLM-Network",
-    "Started@unix": "LLM-Network started."
+    "CleanupError@unix": "Some protection rules could not be removed. Run \"sudo llm-networkd --remove-protection\" to retry."
   }
 }

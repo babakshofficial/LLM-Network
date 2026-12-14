@@ -9,7 +9,7 @@
 #endif
 
 [Setup]
-AppId={{5E7A6B94-31FA-4EC1-B6A4-7F7891674C0D}
+AppId={{AE0ACE15-CF62-4D0A-9816-774DBA72BB51}
 AppName=LLM-Network
 AppVersion={#ReleaseVersion}
 VersionInfoVersion={#ReleaseVersionNumber}

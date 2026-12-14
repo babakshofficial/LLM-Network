@@ -6,14 +6,14 @@
 
 LLM-Network checks your public IP country and your computer's time zone against rules you choose, and blocks AI services when either check fails. It runs on Windows, Linux and macOS. **The current version supports Claude only**, including Claude Desktop, Claude Code, and Claude websites.
 
-The Windows edition keeps its existing **LLM-Network** name, files and settings, so current Windows users upgrade without changes. On Linux and macOS the app is called **LLM-Network**.
+Based on the original Windows app by Taha Davari.
 
 ## Screenshots
 
 <img src="docs/screenshots/en-overview.png" width="265" alt="Overview showing protection, public IP and time zone">
 <img src="docs/screenshots/en-location.png" width="265" alt="Location tab with country and time zone controls">
 
-The screenshots show the Windows panel; Linux and macOS have the same three tabs.
+The screenshots show the Linux panel; Windows and macOS have the same three tabs.
 
 ## Download
 

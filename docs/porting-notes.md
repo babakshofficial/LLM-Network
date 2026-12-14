@@ -4,14 +4,14 @@ How the app was taken from Windows-only to Windows, Linux and macOS, and what to
 
 ## Goal and the Windows contract
 
-The Windows edition (LLM-Network) must behave exactly as it did before the port. `tests/LlmNetwork.Tests/Program.cs`, the original Windows regression harness, has not been modified and runs on every push; `src/LlmNetwork/Program.cs` and `Ui/MainForm.cs` are unchanged. Windows keeps:
+Apart from its name, the Windows edition must behave exactly as it did before the port. `tests/LlmNetwork.Tests/Program.cs`, the original Windows regression harness, runs on every push and has changed only by the rename, as have `src/LlmNetwork/Program.cs` and `Ui/MainForm.cs`. Windows keeps:
 
 - `LLM-Network.exe`, elevated through its manifest, with `--background` and `--remove-protection` (exit codes 0/1/2), the `ClaudeGuard-SingleInstance` mutex and `LLM-Network-Show` event;
 - `%ProgramData%\LLM-Network\config.json` with its ClaudeGuard fallback;
 - the netsh rule `ClaudeGuard-Block` (outbound TCP), hosts markers `# >>> ClaudeGuard`, the HKLM Chrome/Edge `URLBlocklist` values with ownership under `SOFTWARE\ClaudeGuard\BrowserPolicy`;
-- the Inno Setup installer, its AppId, scheduled task and artifact names.
+- the Inno Setup installer and its scheduled task.
 
-The legacy identifiers stay so that upgrades still clean up what earlier releases wrote.
+The ClaudeGuard identifiers stay so that installs still clean up what the oldest releases wrote. The rename was a clean break: the installer has a new AppId and settings live in a new folder, so releases made under the previous name are neither upgraded nor read.
 
 ## Layout
 
@@ -28,12 +28,12 @@ LlmNetwork.Platform.Unix (net8.0)              shared: /etc/hosts, signals, comm
   Linux/                                       nftables/iptables, Chromium policy files, /proc
   MacOS/                                       pf anchor, Managed Preferences, ps
 
-LLM-Network (WinForms, Windows)                  the original app; TrayApp is now a thin shell over ProtectionEngine
+LlmNetwork → LLM-Network.exe (WinForms, Windows) the original app; TrayApp is now a thin shell over ProtectionEngine
 LlmNetwork.Daemon → llm-networkd (Linux, macOS) ProtectionEngine on one thread + socket server
 LlmNetwork.Desktop → llm-network (Linux, macOS) Avalonia tray and panel; PanelModel holds the logic
 ```
 
-Source projects keep their `LLM-Network.*` names and the `LLM-Network` namespace; only what users and administrators see on Linux and macOS is named LLM-Network.
+Projects and namespaces are named `LlmNetwork`, because an identifier cannot contain a hyphen. Executables, paths, service IDs and everything users see are named LLM-Network (`llm-network` where lower case is the convention).
 
 ## How a check flows
 
@@ -68,7 +68,7 @@ ICU data follows real-world changes and differs between systems. British Columbi
 
 ## Messages
 
-`Localization` looks up `Key@linux`/`Key@macos`, then `Key@unix`, then `Key`. Windows has no suffixes, so it always reads the plain keys; Linux and macOS replace Windows-specific wording ("Windows Firewall", "Windows time zone", the product name) with their own.
+`Localization` looks up `Key@linux`/`Key@macos`, then `Key@unix`, then `Key`. Windows has no suffixes, so it always reads the plain keys; Linux and macOS replace Windows-specific wording ("Windows Firewall", "Windows time zone") with their own.
 
 ## Things that bit during the port
 
@@ -86,6 +86,6 @@ ICU data follows real-world changes and differs between systems. British Columbi
 
 - The British Columbia defaults for Canada (see above).
 - Signing and notarizing macOS packages: the workflow does it when `APPLE_*` secrets are set.
-- A license for redistribution, agreed with the upstream author; packages say "Unspecified" until then.
+- A license for redistribution, agreed with the original author; packages say "Unspecified" until then.
 - A native review of the Persian strings added for Linux and macOS.
 - Verifying that Chrome and Edge on macOS honor Managed Preferences written this way (`chrome://policy`), on each supported macOS version, before `MacBrowserPolicy` leaves experimental.
