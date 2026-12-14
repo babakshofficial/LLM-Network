@@ -158,7 +158,7 @@ internal sealed class ProtectionEngine : IDisposable
                 _enforcementOk = enforcementOk;
                 _checkFailed = false;
                 if (result.IpState == CheckState.Unknown)
-                    Log("NetworkUnknown");
+                    Log("NetworkUnknown", result.LookupFailure);
                 else
                     Log("CheckCompleted", result.Country, result.TimeZone);
             } while (_queued && !IsExiting);

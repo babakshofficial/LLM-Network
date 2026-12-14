@@ -113,6 +113,7 @@ public sealed class ProtectionEngineTests : IDisposable
         using var engine = Create();
         await engine.CheckNowAsync();
         Assert.Equal("NetworkUnknown", engine.Activity[^1].Key);
+        Assert.Single(engine.Activity[^1].Arguments);
         Assert.Equal(new StatusPresentation("Unverified", StatusTone.Amber), engine.Status);
     });
 

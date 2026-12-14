@@ -68,7 +68,7 @@ On Linux and macOS, the checks and protection run in the background service, and
 
 ### Protection and privacy
 
-You can independently enable process closing, firewall rules, hosts entries and browser policies. An IP-country mismatch or a time zone mismatch triggers the enabled layers. **Block if the IP country is unavailable** also triggers them when both location providers fail. Rules are lifted when the blocking condition clears or you pause or exit the app. The activity panel reports operations that fail.
+You can independently enable process closing, firewall rules, hosts entries and browser policies. An IP-country mismatch or a time zone mismatch triggers the enabled layers. **Block if the IP country is unavailable** also triggers them when every location service fails. Rules are lifted when the blocking condition clears or you pause or exit the app. The activity panel reports operations that fail.
 
 | Layer | Windows | Linux | macOS |
 | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ You can independently enable process closing, firewall rules, hosts entries and 
 | Hosts file | Yes | Yes (`/etc/hosts`) | Yes (`/etc/hosts`) |
 | Browser policy | Chrome and Edge | Chrome, Chromium, Edge and Brave | Chrome and Edge, **experimental**: off until enabled under Settings |
 
-The app queries Country.is and uses IPinfo as an HTTPS fallback to determine the country of the public IP those services see. An app or browser using different network routing can have a different public IP. Firewall enforcement uses dynamically resolved addresses, which can be shared with other sites or change over time. [Country.is API](https://country.is/), [IPinfo API](https://ipinfo.io/developers/ipinfo-api)
+To find the country of the public IP, the app asks these services over HTTPS, moving to the next when one is blocked, rate-limited or unreachable, and starting each check with the one that answered last: Country.is, IPinfo, GeoJS, ipwho.is, IP.SB, ifconfig.co and Cloudflare's trace page. Each of them sees your public IP address. When none answers, the activity panel lists why each failed; click an entry to read all of it. An app or browser using different network routing can have a different public IP. Firewall enforcement uses dynamically resolved addresses, which can be shared with other sites or change over time. [Country.is API](https://country.is/), [IPinfo API](https://ipinfo.io/developers/ipinfo-api)
 
 ### Known limitations
 

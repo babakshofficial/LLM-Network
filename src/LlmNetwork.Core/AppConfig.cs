@@ -47,6 +47,57 @@ internal sealed class AppConfig
         ["JP"] = ["Tokyo Standard Time"],
         ["SG"] = ["Singapore Standard Time"],
         ["AU"] = ["AUS Eastern Standard Time", "AUS Central Standard Time", "W. Australia Standard Time"],
+        // European countries, each with the Windows zones of the IANA zones it uses (ICU's CLDR mapping). Kosovo has
+        // no IANA zone of its own and uses Belgrade's; Ukraine lists Kyiv only.
+        ["AD"] = ["W. Europe Standard Time"],
+        ["AL"] = ["Central Europe Standard Time"],
+        ["AT"] = ["W. Europe Standard Time"],
+        ["BA"] = ["Central European Standard Time"],
+        ["BE"] = ["Romance Standard Time"],
+        ["BG"] = ["FLE Standard Time"],
+        ["BY"] = ["Belarus Standard Time"],
+        ["CH"] = ["W. Europe Standard Time"],
+        ["CY"] = ["GTB Standard Time"],
+        ["CZ"] = ["Central Europe Standard Time"],
+        ["DK"] = ["Romance Standard Time"],
+        ["EE"] = ["FLE Standard Time"],
+        ["ES"] = ["Romance Standard Time", "GMT Standard Time"],
+        ["FI"] = ["FLE Standard Time"],
+        ["GR"] = ["GTB Standard Time"],
+        ["HR"] = ["Central European Standard Time"],
+        ["HU"] = ["Central Europe Standard Time"],
+        ["IE"] = ["GMT Standard Time"],
+        ["IS"] = ["Greenwich Standard Time"],
+        ["IT"] = ["W. Europe Standard Time"],
+        ["LI"] = ["W. Europe Standard Time"],
+        ["LT"] = ["FLE Standard Time"],
+        ["LU"] = ["W. Europe Standard Time"],
+        ["LV"] = ["FLE Standard Time"],
+        ["MC"] = ["W. Europe Standard Time"],
+        ["MD"] = ["E. Europe Standard Time"],
+        ["ME"] = ["Central Europe Standard Time"],
+        ["MK"] = ["Central European Standard Time"],
+        ["MT"] = ["W. Europe Standard Time"],
+        ["NO"] = ["W. Europe Standard Time"],
+        ["PL"] = ["Central European Standard Time"],
+        ["PT"] = ["GMT Standard Time", "Azores Standard Time"],
+        ["RO"] = ["GTB Standard Time"],
+        ["RS"] = ["Central Europe Standard Time"],
+        ["RU"] = [
+            "Kaliningrad Standard Time", "Russian Standard Time", "Volgograd Standard Time",
+            "Astrakhan Standard Time", "Saratov Standard Time", "Russia Time Zone 3",
+            "Ekaterinburg Standard Time", "Omsk Standard Time", "N. Central Asia Standard Time",
+            "Altai Standard Time", "Tomsk Standard Time", "North Asia Standard Time",
+            "North Asia East Standard Time", "Transbaikal Standard Time", "Yakutsk Standard Time",
+            "Vladivostok Standard Time", "Magadan Standard Time", "Sakhalin Standard Time",
+            "Russia Time Zone 10", "Russia Time Zone 11"],
+        ["SE"] = ["W. Europe Standard Time"],
+        ["SI"] = ["Central Europe Standard Time"],
+        ["SK"] = ["Central Europe Standard Time"],
+        ["SM"] = ["W. Europe Standard Time"],
+        ["UA"] = ["FLE Standard Time"],
+        ["VA"] = ["W. Europe Standard Time"],
+        ["XK"] = ["Central Europe Standard Time"],
     };
 
     public static List<string> ParseTimezones(IEnumerable<string?> lines) => lines
@@ -71,6 +122,13 @@ internal sealed class AppConfig
     {
         ["CA"] = ["America/Vancouver"],
     };
+
+    /// <summary>Country codes sorted by their name in <paramref name="language"/>, for the country pickers.</summary>
+    public static string[] CountryCodesByName(Localization language)
+    {
+        var order = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo(language.Code), ignoreCase: true);
+        return [.. Countries.Keys.OrderBy(code => language["Country" + code], order)];
+    }
 
     /// <summary>The zones a country starts with: its Windows defaults, plus <see cref="UnixAdditions"/> off Windows.</summary>
     public static string[] DefaultTimeZones(string countryCode) => OperatingSystem.IsWindows()

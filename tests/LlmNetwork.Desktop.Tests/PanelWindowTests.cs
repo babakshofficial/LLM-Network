@@ -105,6 +105,36 @@ public sealed class PanelWindowTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task ClickingAnActivityEntryShowsAllOfIt() => Session.Dispatch(() =>
+    {
+        const string failure = "api.country.is: no connection · ipinfo.io: HTTP 429 · get.geojs.io: timed out";
+        var service = new FakeService();
+        service.State = service.State with
+        {
+            Activity = [.. service.State.Activity, new ActivityRecord(new DateTimeOffset(2026, 1, 2, 3, 5, 0, TimeSpan.Zero),
+                "NetworkUnknown", [failure])],
+        };
+        var (window, _) = Open(service);
+        var detail = Find<SelectableTextBlock>(window, "ActivityDetail");
+        Assert.False(detail.IsVisible);
+
+        var activity = Find<ListBox>(window, "Activity");
+        activity.SelectedIndex = 1;
+        Assert.True(detail.IsVisible);
+        Assert.EndsWith(failure, detail.Text);
+
+        // A new entry arrives: the clicked one stays selected and shown.
+        service.Push(service.State with
+        {
+            Activity = [.. service.State.Activity, new ActivityRecord(new DateTimeOffset(2026, 1, 2, 3, 6, 0, TimeSpan.Zero), "Started", [])],
+        });
+        Assert.Equal(1, activity.SelectedIndex);
+        Assert.EndsWith(failure, detail.Text);
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
     public Task SavesPreviewsWhenAsked() => Session.Dispatch(() =>
     {
         if (HeadlessApp.PreviewDirectory is not { } directory)

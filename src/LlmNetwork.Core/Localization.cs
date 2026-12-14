@@ -27,8 +27,18 @@ internal sealed class Localization(string code, string name, bool rightToLeft, D
 
     public string this[string key] => Lookup(key) ?? Catalogs[0].Lookup(key) ?? key;
 
-    public string Format(string key, params object[] values) =>
-        string.Format(CultureInfo.InvariantCulture, this[key], values);
+    public string Format(string key, params object[] values)
+    {
+        try
+        {
+            return string.Format(CultureInfo.InvariantCulture, this[key], values).TrimEnd();
+        }
+        catch (FormatException)
+        {
+            // An entry from a build whose message took fewer values: show the text without the placeholders.
+            return System.Text.RegularExpressions.Regex.Replace(this[key], @"\s*\{\d+\}", "").Trim();
+        }
+    }
 
     private string? Lookup(string key)
     {

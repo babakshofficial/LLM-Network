@@ -407,7 +407,7 @@ internal sealed class MainForm : Form
         _toolTip.SetToolTip(_apply, _language["SetTimeZoneHint"]);
         _languages.SetOptions(Localization.Available.Select(language => new PickerOption(language.Code, language.Name)),
             _config.Language);
-        _countries.SetOptions(AppConfig.Countries.Keys.Select(code => new PickerOption(code, _language["Country" + code])),
+        _countries.SetOptions(AppConfig.CountryCodesByName(_language).Select(code => new PickerOption(code, _language["Country" + code])),
             _config.CountryCode);
         _notice.Text = _noticeKey is null ? "" : _language[_noticeKey];
         RefreshActivity(_entries);

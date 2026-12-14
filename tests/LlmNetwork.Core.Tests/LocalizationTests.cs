@@ -54,8 +54,52 @@ public sealed class LocalizationTests
     [Fact]
     public void EveryCountryHasALabel()
     {
-        var english = Keys("en");
-        Assert.All(AppConfig.Countries.Keys, code => Assert.Contains("Country" + code, english));
+        foreach (var language in new[] { "en", "fa" })
+        {
+            var keys = Keys(language);
+            Assert.All(AppConfig.Countries.Keys, code => Assert.Contains("Country" + code, keys));
+        }
+    }
+
+    [Theory]
+    [InlineData("en", "Albania", "Andorra", "Australia")]
+    [InlineData("fa", "آلبانی", "آلمان", "آمریکا")]
+    public void CountryPickersListCountriesByName(string language, string first, string second, string third)
+    {
+        var catalog = Localization.ForLanguage(language);
+        var names = AppConfig.CountryCodesByName(catalog).Select(code => catalog["Country" + code]).ToArray();
+        Assert.Equal(AppConfig.Countries.Count, names.Length);
+        Assert.Equal([first, second, third], names[..3]);
+    }
+
+    [Fact]
+    public void EuropeanCountriesAreListedWithTheirOwnZones()
+    {
+        string[] europe = ["AD", "AL", "AT", "BA", "BE", "BG", "BY", "CH", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GB",
+            "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MC", "MD", "ME", "MK", "MT", "NL", "NO", "PL", "PT",
+            "RO", "RS", "RU", "SE", "SI", "SK", "SM", "UA", "VA", "XK"];
+        Assert.All(europe, code => Assert.True(AppConfig.Countries.ContainsKey(code), code));
+        Assert.Equal(["Romance Standard Time", "GMT Standard Time"], AppConfig.Countries["ES"]);
+        Assert.True(TimeZoneIds.Matches("Europe/Rome", AppConfig.Countries["IT"]));
+        Assert.True(TimeZoneIds.Matches("Europe/Warsaw", AppConfig.Countries["PL"]));
+        Assert.True(TimeZoneIds.Matches("Europe/Kyiv", AppConfig.Countries["UA"]));
+        Assert.False(TimeZoneIds.Matches("Europe/Lisbon", AppConfig.Countries["IT"]));
+    }
+
+    [Fact]
+    public void EveryDefaultZoneIsAZoneThisSystemKnows()
+    {
+        foreach (var (code, zones) in AppConfig.Countries)
+            Assert.All(zones, zone => Assert.True(TimeZoneInfo.TryConvertWindowsIdToIanaId(zone, out _), $"{code}: {zone}"));
+    }
+
+    [Fact]
+    public void AMessageMissingItsValuesStillShows()
+    {
+        var english = Localization.ForLanguage("en");
+        Assert.Equal("IP country lookup did not return a usable result.", english.Format("NetworkUnknown"));
+        Assert.Equal("IP country lookup did not return a usable result. ipinfo.io: HTTP 429",
+            english.Format("NetworkUnknown", "ipinfo.io: HTTP 429"));
     }
 
     [Fact]

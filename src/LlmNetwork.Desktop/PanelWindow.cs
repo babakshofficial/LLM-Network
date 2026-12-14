@@ -47,6 +47,10 @@ internal sealed class PanelWindow : Window
     private readonly NumericUpDown _interval = new() { Name = "CheckInterval", Minimum = AppConfig.MinimumInterval,
         Maximum = AppConfig.MaximumInterval, Increment = 1, FormatString = "0", FlowDirection = FlowDirection.LeftToRight };
     private readonly ListBox _activity = new() { Name = "Activity", Height = 180 };
+    // The whole of the entry last clicked: list rows are one line and cut long messages off.
+    private readonly SelectableTextBlock _activityDetail = new() { Name = "ActivityDetail", TextWrapping = TextWrapping.Wrap,
+        IsVisible = false, Margin = new Thickness(0, 8, 0, 0), FontSize = 12,
+        Foreground = new SolidColorBrush(Color.FromRgb(242, 246, 255)) };
 
     private string[] _countryIds = [];
     private string[] _languageIds = [];
@@ -133,7 +137,7 @@ internal sealed class PanelWindow : Window
             _services.Text = string.Join("  ·  ", _model.Services);
             _check.Content = language[_model.Checking ? "CheckingButton" : "CheckNow"];
 
-            _countryIds = [.. AppConfig.Countries.Keys];
+            _countryIds = AppConfig.CountryCodesByName(language);
             _countries.ItemsSource = _countryIds.Select(code => language["Country" + code]).ToArray();
             _countries.SelectedIndex = Array.IndexOf(_countryIds, config.CountryCode);
             _languageIds = Localization.Available.Select(catalog => catalog.Code).ToArray();
@@ -154,9 +158,14 @@ internal sealed class PanelWindow : Window
             _zones.ItemsSource = _model.TimeZones.Select(zone => zone.Label).ToArray();
             _zones.SelectedIndex = Math.Max(0, selectedZone is null ? 0 : Array.IndexOf(_zoneIds, selectedZone));
 
-            _activity.ItemsSource = _model.ActivityLines;
-            if (_model.ActivityLines.Count > 0)
-                _activity.ScrollIntoView(_model.ActivityLines.Count - 1);
+            var lines = _model.ActivityLines;
+            _activity.ItemsSource = lines;
+            // Keep the clicked entry selected while new ones arrive; otherwise follow the newest.
+            var selected = _activityDetail.IsVisible ? lines.ToList().LastIndexOf(_activityDetail.Text ?? "") : -1;
+            if (selected >= 0)
+                _activity.SelectedIndex = selected;
+            else if (lines.Count > 0)
+                _activity.ScrollIntoView(lines.Count - 1);
 
             var editable = _model.CanModify;
             foreach (var control in new Control[] { _protection, _countries, _allowed, _languages, _interval })
@@ -246,7 +255,7 @@ internal sealed class PanelWindow : Window
         return new StackPanel
         {
             Spacing = 10,
-            Children = { Heading("Settings"), Card(preferences), Card(rules), Card(Heading("Activity"), _activity) }
+            Children = { Heading("Settings"), Card(preferences), Card(rules), Card(Heading("Activity"), _activity, _activityDetail) }
         };
     }
 
@@ -292,6 +301,13 @@ internal sealed class PanelWindow : Window
         };
         _allowed.TextChanged += (_, _) => UpdateZoneButtons();
         _zones.SelectionChanged += (_, _) => UpdateZoneButtons();
+        _activity.SelectionChanged += (_, _) =>
+        {
+            if (_activity.SelectedItem is not string line)
+                return;
+            _activityDetail.Text = line;
+            _activityDetail.IsVisible = true;
+        };
         _saveZones.Click += async (_, _) => await _model.SaveZonesAsync(Lines(_allowed.Text));
         _apply.Click += async (_, _) =>
         {
