@@ -105,7 +105,7 @@ public sealed class PanelModelTests
     {
         await using var model = await Connected();
         await model.SetCountryAsync("CA");
-        Assert.Equal($"save CA {string.Join("|", AppConfig.Countries["CA"])}", _service.Requests[^1]);
+        Assert.Equal($"save CA {string.Join("|", AppConfig.DefaultTimeZones("CA"))}", _service.Requests[^1]);
         Assert.Equal("CA", model.Config.CountryCode);
     }
 

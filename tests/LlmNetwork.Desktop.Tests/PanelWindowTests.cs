@@ -140,7 +140,7 @@ public sealed class PanelWindowTests
     {
         using var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        frame.Save(path);
+        frame.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 
     [Fact]

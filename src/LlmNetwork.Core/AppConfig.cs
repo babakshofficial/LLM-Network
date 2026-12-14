@@ -62,6 +62,21 @@ internal sealed class AppConfig
         return copy;
     }
 
+    /// <summary>
+    /// IANA zones added to a country's defaults on Linux and macOS, where newer ICU data no longer counts them as one
+    /// of the country's Windows zones. British Columbia has kept UTC−7 all year since November 2026, so newer data
+    /// stops mapping America/Vancouver to Pacific Standard Time. Windows defaults are unchanged.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string[]> UnixAdditions = new Dictionary<string, string[]>
+    {
+        ["CA"] = ["America/Vancouver"],
+    };
+
+    /// <summary>The zones a country starts with: its Windows defaults, plus <see cref="UnixAdditions"/> off Windows.</summary>
+    public static string[] DefaultTimeZones(string countryCode) => OperatingSystem.IsWindows()
+        ? [.. Countries[countryCode]]
+        : [.. Countries[countryCode], .. UnixAdditions.GetValueOrDefault(countryCode, [])];
+
     internal void Normalize()
     {
         // Keep a newer version so this build does not claim to understand a file written by a later one.
@@ -74,7 +89,7 @@ internal sealed class AppConfig
         CheckIntervalSeconds = Math.Clamp(CheckIntervalSeconds, MinimumInterval, MaximumInterval);
         AllowedTimezones = ParseTimezones(AllowedTimezones ?? []);
         if (AllowedTimezones.Count == 0)
-            AllowedTimezones = [.. Countries[CountryCode]];
+            AllowedTimezones = [.. DefaultTimeZones(CountryCode)];
     }
 }
 

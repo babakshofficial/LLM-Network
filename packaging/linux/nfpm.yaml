@@ -12,8 +12,7 @@ priority: optional
 maintainer: babakshofficial <https://github.com/babakshofficial>
 vendor: LLM-Network
 homepage: https://github.com/babakshofficial/LLM-Network
-# The upstream project has no license file yet; set this once redistribution terms are agreed.
-license: Unspecified
+license: MIT
 description: |-
   Blocks AI services when the public IP country or system time zone breaks your rules.
   A root service (llm-networkd) checks the connection and applies firewall, hosts-file,
@@ -48,6 +47,20 @@ contents:
     file_info: { mode: 0644 }
   - src: ${STAGE}/llm-network.png
     dst: /usr/share/icons/hicolor/512x512/apps/llm-network.png
+    file_info: { mode: 0644 }
+  # The license where each package format expects it.
+  - src: ./LICENSE
+    dst: /usr/share/doc/llm-network/copyright
+    packager: deb
+    file_info: { mode: 0644 }
+  - dst: /usr/share/licenses/llm-network
+    type: dir
+    packager: rpm
+    file_info: { mode: 0755 }
+  - src: ./LICENSE
+    dst: /usr/share/licenses/llm-network/LICENSE
+    type: license
+    packager: rpm
     file_info: { mode: 0644 }
 
 scripts:

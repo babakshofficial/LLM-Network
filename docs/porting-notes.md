@@ -64,7 +64,7 @@ To add a platform, implement these, add a factory like `LinuxProtection`/`MacPro
 
 The builds must keep ICU (never `InvariantGlobalization`): without it IANA IDs cannot be mapped and every time zone check would fail. The Linux packages depend on libicu; macOS ships ICU.
 
-ICU data follows real-world changes and differs between systems. British Columbia's move to permanent UTC−7 in November 2026 means newer data (macOS) no longer maps `America/Vancouver` to Pacific Standard Time while Ubuntu 24.04's still does. Tests therefore avoid zones whose mapping is in flux.
+ICU data follows real-world changes and differs between systems. British Columbia's move to permanent UTC−7 in November 2026 means newer data (macOS) no longer maps `America/Vancouver` to Pacific Standard Time while Ubuntu 24.04's still does. Tests therefore avoid zones whose mapping is in flux. On Linux and macOS, `AppConfig.DefaultTimeZones` adds `America/Vancouver` to Canada's defaults, and `TimeZoneIds.ToIana` accepts an IANA ID the system has data for even when ICU gives it no Windows ID. Windows keeps the plain `AppConfig.Countries` list.
 
 ## Messages
 
@@ -84,8 +84,6 @@ ICU data follows real-world changes and differs between systems. British Columbi
 
 ## Open items
 
-- The British Columbia defaults for Canada (see above).
 - Signing and notarizing macOS packages: the workflow does it when `APPLE_*` secrets are set.
-- A license for redistribution, agreed with the original author; packages say "Unspecified" until then.
 - A native review of the Persian strings added for Linux and macOS.
 - Verifying that Chrome and Edge on macOS honor Managed Preferences written this way (`chrome://policy`), on each supported macOS version, before `MacBrowserPolicy` leaves experimental.

@@ -84,7 +84,7 @@ The app queries Country.is and uses IPinfo as an HTTPS fallback to determine the
 - Browsers installed as Flatpaks on Linux do not read the system browser policy; the hosts file and firewall still apply.
 - macOS browser policy uses Managed Preferences, which device management (MDM) can overwrite. It stays experimental until verified on each supported macOS version.
 - The Windows firewall rule blocks TCP only, so traffic over QUIC (UDP) is not covered by that layer; the hosts layer still applies.
-- Time zones are matched through ICU data, which follows real-world changes. British Columbia, for example, stopped changing clocks in November 2026, so newer data no longer counts `America/Vancouver` as Pacific Standard Time. Add the zone you use to the allowed list if a check reports it outside your rules.
+- Time zones are matched through ICU data, which follows real-world changes. British Columbia, for example, stopped changing clocks in November 2026, so newer data no longer counts `America/Vancouver` as Pacific Standard Time. On Linux and macOS, Canada's defaults include `America/Vancouver` for this reason; Windows will follow once its own time zone data changes. Settings saved before this change keep their list, so add the zone by hand if a check reports it outside your rules.
 
 ## Uninstall
 
@@ -150,3 +150,7 @@ Copy `src/LlmNetwork.Core/Localization/en.json` to a UTF-8 file such as `de.json
 ### Add a service
 
 Define a `ServiceProfile` with a display name, DNS/hosts domains, and browser-policy domains, then register it in `ServiceCatalog.Supported`. A desktop or CLI integration can also supply a process-matching strategy. Site-only profiles can omit that strategy. The registered profiles feed the protection layers on every platform and the monitored-services list in the panel.
+
+## License
+
+LLM-Network is released under the [MIT License](LICENSE), with the permission of the original author.

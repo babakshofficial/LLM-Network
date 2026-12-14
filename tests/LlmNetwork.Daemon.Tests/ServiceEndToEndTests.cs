@@ -133,7 +133,7 @@ public sealed class ServiceEndToEndTests : IAsyncLifetime
         Assert.True(saved.Result);
         Assert.Equal("CA", saved.State!.Config.CountryCode);
         Assert.Equal(AppConfig.MinimumInterval, saved.State.Config.CheckIntervalSeconds);
-        Assert.Equal(AppConfig.Countries["CA"], saved.State.Config.AllowedTimezones);
+        Assert.Equal(AppConfig.DefaultTimeZones("CA"), saved.State.Config.AllowedTimezones);
         Assert.Contains(saved.State.TimeZones, zone => zone.Id == "America/Toronto");
 
         var stored = new ConfigStore(Path.Combine(_root.FullName, "etc/llm-network/config.json")).Load(out _);

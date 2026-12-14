@@ -55,4 +55,28 @@ public sealed class TimeZoneIdsTests
     [InlineData("localtime", "Pacific Standard Time", false)]
     public void MatchesComparesTheClockSettingRatherThanTheSpelling(string current, string allowed, bool expected) =>
         Assert.Equal(expected, TimeZoneIds.Matches(current, [allowed]));
+
+    [Fact]
+    public void CanadaAllowsBritishColumbiaOffWindowsWhateverTheIcuData()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Equal(AppConfig.Countries["CA"], AppConfig.DefaultTimeZones("CA"));
+            return;
+        }
+        Assert.Equal([.. AppConfig.Countries["CA"], "America/Vancouver"], AppConfig.DefaultTimeZones("CA"));
+        Assert.True(TimeZoneIds.Matches("America/Vancouver", AppConfig.DefaultTimeZones("CA")));
+        // Usable in the picker and the editor even where ICU no longer maps it to a Windows ID.
+        Assert.Equal("America/Vancouver", TimeZoneIds.ToIana("America/Vancouver", "CA"));
+    }
+
+    [Fact]
+    public void OtherCountriesKeepTheirWindowsDefaults()
+    {
+        foreach (var (country, zones) in AppConfig.Countries.Where(entry => entry.Key != "CA"))
+            Assert.Equal(zones, AppConfig.DefaultTimeZones(country));
+    }
+
+    [Fact]
+    public void UnknownIanaIdsStayUnknown() => Assert.Null(TimeZoneIds.ToIana("Mars/Olympus_Mons", "US"));
 }

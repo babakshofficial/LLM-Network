@@ -86,6 +86,7 @@ linux() {
     install -Dm644 "$repo/packaging/linux/llm-network-autostart.desktop" "$root/etc/xdg/autostart/llm-network.desktop"
     install -Dm644 "$stage/llm-network.png" "$root/usr/share/icons/hicolor/512x512/apps/llm-network.png"
     install -m755 "$repo/packaging/linux/tarball/install.sh" "$repo/packaging/linux/tarball/uninstall.sh" "$tree/"
+    install -m644 "$repo/LICENSE" "$tree/"
     tar -C "$work" --owner=0 --group=0 -czf "$output/$name.tar.gz" "$name"
     files+=("$name.tar.gz")
 
@@ -106,6 +107,7 @@ macos() {
         "$payload/Library/LaunchAgents"
     sed "s/__VERSION__/${version%%-*}/" "$repo/packaging/macos/Info.plist" > "$app/Contents/Info.plist"
     cp "$work/desktop/llm-network" "$app/Contents/MacOS/"
+    cp "$repo/LICENSE" "$app/Contents/Resources/"
     cp "$work/daemon/llm-networkd" "$repo/packaging/macos/uninstall.sh" "$support/"
     cp "$repo/packaging/macos/io.github.babakshofficial.llm-network.daemon.plist" "$payload/Library/LaunchDaemons/"
     cp "$repo/packaging/macos/io.github.babakshofficial.llm-network.tray.plist" "$payload/Library/LaunchAgents/"

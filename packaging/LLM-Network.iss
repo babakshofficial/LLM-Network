@@ -38,6 +38,7 @@ Name: "startatlogon"; Description: "Start LLM-Network when I sign in"; GroupDesc
 Source: "installer-tasks.ps1"; Flags: dontcopy
 Source: "{#AppBinary}"; DestDir: "{app}"; DestName: "LLM-Network.exe"; Flags: ignoreversion
 Source: "installer-tasks.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{commonprograms}\LLM-Network"; Filename: "{app}\LLM-Network.exe"

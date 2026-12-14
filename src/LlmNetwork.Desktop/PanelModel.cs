@@ -138,7 +138,7 @@ internal sealed class PanelModel : IAsyncDisposable
     public Task SetCountryAsync(string code) => ChangeAsync(config =>
     {
         config.CountryCode = code;
-        config.AllowedTimezones = [.. AppConfig.Countries[code]];
+        config.AllowedTimezones = [.. AppConfig.DefaultTimeZones(code)];
     });
 
     public Task SetOptionAsync(Action<AppConfig> edit) => ChangeAsync(edit);

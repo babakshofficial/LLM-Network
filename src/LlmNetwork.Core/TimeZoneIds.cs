@@ -23,12 +23,16 @@ internal static class TimeZoneIds
 
     /// <summary>
     /// The IANA ID a Windows ID stands for in a country, e.g. "Eastern Standard Time" is America/Toronto in CA and
-    /// America/New_York in US. IANA IDs pass through unchanged; null when there is no mapping.
+    /// America/New_York in US. IANA IDs pass through unchanged, including ones ICU no longer maps to a Windows ID but
+    /// this system has data for; null when there is no mapping.
     /// </summary>
     public static string? ToIana(string id, string countryCode)
     {
         var trimmed = id.Trim();
         if (TimeZoneInfo.TryConvertIanaIdToWindowsId(trimmed, out _))
+            return trimmed;
+        if (!OperatingSystem.IsWindows() && trimmed.Contains('/') &&
+            TimeZoneInfo.TryFindSystemTimeZoneById(trimmed, out var zone) && zone.HasIanaId)
             return trimmed;
         return TimeZoneInfo.TryConvertWindowsIdToIanaId(trimmed, countryCode, out var iana) ? iana : null;
     }
