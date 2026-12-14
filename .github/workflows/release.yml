@@ -238,6 +238,11 @@ jobs:
           # Check each platform's own list, then replace them with one list covering every file.
           for list in SHA256SUMS*.txt; do sha256sum --strict --check "$list"; done
           rm SHA256SUMS*.txt
+          # Pre-release packages are named like 1.2.0~rc.1. GitHub turns "~" into "." in asset names,
+          # so rename them first and the list matches what users download.
+          for file in *~*; do
+            [ -e "$file" ] && mv -- "$file" "${file//\~/.}"
+          done
           sha256sum -- * > SHA256SUMS.txt
 
           label() {
